@@ -1,0 +1,2667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>SE3002 SQE Final Project — 24I-3129 &amp; 24I-3082 (Section C)</title>
+<style>
+@page {
+  size: A4;
+  margin: 15mm 14mm 16mm 14mm;
+  @bottom-right {
+    content: "SE3002 SQE Final Project · Page " counter(page) " of " counter(pages);
+    font-size: 9px;
+    color: #64748b;
+  }
+}
+body {
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #1e293b;
+  font-size: 10.5pt;
+  line-height: 1.48;
+  margin: 0;
+}
+.cover {
+  border: 2px solid #4f46e5;
+  border-radius: 10px;
+  padding: 28px 32px;
+  background: linear-gradient(135deg, #eef2ff 0%, #ffffff 65%);
+  margin-bottom: 24px;
+  page-break-after: always;
+}
+.cover h1 { font-size: 24pt; color: #1e1b4b; margin: 6px 0 10px 0; border: none; }
+.cover .subtitle { font-size: 12pt; color: #4338ca; font-weight: 600; margin-bottom: 18px; }
+.meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin-top: 14px; font-size: 9.8pt; }
+.meta-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; }
+.meta-card strong { color: #312e81; display: block; margin-bottom: 3px; font-size: 9pt; text-transform: uppercase; }
+.section { page-break-before: always; }
+.section:first-of-type { page-break-before: auto; }
+h1 { font-size: 16pt; color: #1e1b4b; border-bottom: 2px solid #4f46e5; padding-bottom: 4px; margin-top: 18px; }
+h2 { font-size: 12.5pt; color: #312e81; margin-top: 16px; margin-bottom: 6px; }
+h3 { font-size: 11pt; color: #334155; margin-top: 12px; margin-bottom: 4px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 8.8pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #e0e7ff; color: #1e1b4b; font-weight: 600; }
+tr:nth-child(even) td { background: #f8fafc; }
+code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-family: 'DejaVu Sans Mono', monospace; font-size: 8.6pt; color: #0f172a; }
+pre { background: #0f172a; color: #f8fafc; padding: 10px 12px; border-radius: 6px; overflow-x: auto; font-size: 8.3pt; line-height: 1.4; page-break-inside: avoid; }
+pre code { background: transparent; color: inherit; padding: 0; }
+.diagram-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff; margin: 12px 0; text-align: center; page-break-inside: avoid; }
+.diagram-title { font-weight: 600; font-size: 9.5pt; color: #312e81; margin-bottom: 6px; }
+ul, ol { margin: 5px 0 10px 0; padding-left: 20px; }
+li { margin-bottom: 3px; }
+</style>
+</head>
+<body>
+
+    <div class="cover">
+      <div style="font-size:10pt;font-weight:700;color:#4f46e5;letter-spacing:0.06em;">SE3002 · SOFTWARE QUALITY ENGINEERING · FALL 2026</div>
+      <h1>Automated Testing &amp; Quality Assurance of Library Manager MIS</h1>
+      <div class="subtitle">Final Project Report — Circulation / Lending Module (Borrow, Return &amp; Renew Workflows)</div>
+
+      <div class="meta-grid">
+        <div class="meta-card">
+          <strong>Group Members (Section C)</strong>
+          Adnan Ali — Roll No: <code>24I-3129</code> (GitHub: <code>Adnan3974</code>)<br/>
+          Emaan Hassan — Roll No: <code>24I-3082</code> (GitHub: <code>pixelpisher2024</code>)
+        </div>
+        <div class="meta-card">
+          <strong>Repositories &amp; Baseline</strong>
+          Team Repo: <code>https://github.com/Adnan3974/SQE-Project</code><br/>
+          Upstream: <code>https://github.com/tmko33/library-manager</code> (MIT, <code>ed5a427</code>)
+        </div>
+        <div class="meta-card">
+          <strong>Key Quantitative Outcomes</strong>
+          Circulation Unit Coverage: <strong>100% Stmt &amp; Branch</strong> (215 stmts, 70 branches)<br/>
+          Mutation Score: <strong>97.45% mutmut</strong> (229/235) + <strong>100% Custom BR</strong> (6/6)<br/>
+          Backend &amp; E2E Suites: <strong>105/105 Backend</strong> + <strong>11/11 Playwright</strong> Pass
+        </div>
+        <div class="meta-card">
+          <strong>Security, A11y &amp; Performance</strong>
+          Security: <strong>7/7 RBAC</strong>, 0 Dependency CVEs, ZAP Passive Reviewed<br/>
+          A11y Fix (<code>BookCard.tsx</code>): Lighthouse <strong>92 → 100</strong>, axe <strong>2 → 0</strong><br/>
+          k6 (1 &amp; 5 VUs, 2×65s): Max p95 = <strong>86.52 ms</strong> (&lt;500ms), <strong>0.00%</strong> Errors
+        </div>
+      </div>
+
+      <h2 style="margin-top:18px;">Area Ownership &amp; Evidence Index</h2>
+      <table>
+        <thead><tr><th>Member</th><th>Primary Owned Areas</th><th>Shared Areas</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Adnan Ali (24I-3129)</strong></td><td>Area 1 (SonarQube static analysis, CFG/V(G), white-box unit + MCC/MC-DC, mutation + custom operators, CI quality gate) &amp; Area 3a (UC-1, UC-2, Usability/Accessibility Lighthouse + axe-core + UI fix)</td><td>Test Plan, Risk Register, DEF-01 RCA, Progress &amp; Completion Report</td></tr>
+          <tr><td><strong>Emaan Hassan (24I-3082)</strong></td><td>Area 2 (OpenAPI specs, EP/3-point BVA generator &amp; constraint-diff, API/integration suite) &amp; Area 3b (UC-3, UC-4, Defensive Security RBAC/ZAP/audits, Performance k6 &amp; Recovery)</td><td>PERT Estimation, Traceability Matrix, DEF-04 RCA, Weekly GQM</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:9.3pt;margin-top:8px;">
+        <strong>Evidence Artifacts in Repository:</strong>
+        <code>tests/team/</code> (unit, API, recovery, datagen, E2E, k6) ·
+        <code>scripts/team/</code> (OpenAPI generator, custom mutator, CI gates, a11y runner) ·
+        <code>reports/team/</code> (SonarQube JSONs, <code>mutmut_results*.txt</code>, <code>a11y_before/after</code>, <code>zap_passive_report.html</code>, <code>pip_audit.json</code>, <code>npm_audit.json</code>, <code>k6_*.log</code>) ·
+        <strong>Release Recommendation:</strong> <strong>CONDITIONAL RELEASE</strong> (Go for Staging; apply prod CORS &amp; CSP headers prior to public deployment).
+      </p>
+    </div>
+    
+<section class="section">
+<h1>1. System Under Test, Environment Setup &amp; Test Scope</h1>
+<h2>1.1 Upstream Repository &amp; Baseline Reference</h2>
+<ul>
+<li><strong>System Name</strong>: Library Manager (Web-based Library Management Information System)</li>
+<li><strong>Upstream GitHub URL</strong>: <code>https://github.com/tmko33/library-manager</code></li>
+<li><strong>Team GitHub URL</strong>: <code>https://github.com/Adnan3974/SQE-Project</code></li>
+<li><strong>License</strong>: MIT License (<code>LICENSE</code>)</li>
+<li><strong>Baseline Commit Hash</strong>: <code>ed5a427</code> (<code>Merge pull request #8 from tmko33/feat/staff-panel</code>, tagged <code>baseline-ed5a427</code>)</li>
+<li><strong>Technology Stack</strong>:
+<ul>
+<li><strong>Backend</strong>: Python 3.12, FastAPI 0.115+, SQLAlchemy 2.0 (async), Alembic, PostgreSQL 16, Pydantic v2, PyJWT + Argon2 (<code>pwdlib</code>)</li>
+<li><strong>Frontend</strong>: React 19, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query</li>
+</ul>
+</li>
+<li><strong>Group Members &amp; Section</strong>:
+<ul>
+<li><strong>Section</strong>: C</li>
+<li><strong>Member 1</strong>: Adnan Ali (<code>24I-3129</code>, GitHub: <code>Adnan3974</code>, <code>i243129@isb.nu.edu.pk</code>)</li>
+<li><strong>Member 2</strong>: Emaan Hassan (<code>24I-3082</code>, GitHub: <code>pixelpisher2024</code>, <code>eshahzad2022@gmail.com</code>)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>1.2 Reproducible Setup, Start, Seed &amp; Reset Commands</h2>
+<h3>Prerequisites</h3>
+<ul>
+<li>Python 3.12 (<code>python3 -m venv .venv</code>)</li>
+<li>Node.js 22+ (<code>npm</code>)</li>
+<li>Docker (for PostgreSQL 16)</li>
+</ul>
+<h3>Installation</h3>
+<pre><code class="language-bash">git clone https://github.com/Adnan3974/SQE-Project.git
+cd SQE-Project
+cp .env.example .env
+
+# Python backend + test tools
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e &quot;.[dev]&quot; mutmut pip-audit pyyaml radon requests jsonschema
+
+# Frontend + Playwright / axe-core / Lighthouse
+cd frontend
+npm ci
+npm install --no-save @playwright/test @axe-core/playwright lighthouse
+npx playwright install chromium
+cd ..
+</code></pre>
+<h3>Start Database &amp; Application</h3>
+<pre><code class="language-bash"># Start PostgreSQL 16 (creates both 'library' and 'library_test' via docker/init-test-db.sql)
+docker run -d --name library-db \
+  -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=library \
+  -p 5432:5432 \
+  -v &quot;$(pwd)/docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro&quot; \
+  postgres:16-alpine
+
+# Apply schema migrations
+.venv/bin/alembic upgrade head
+
+# Seed deterministic synthetic data
+.venv/bin/python -m scripts.seed
+
+# Start FastAPI backend (Terminal 1)
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Start React/Vite frontend (Terminal 2)
+cd frontend &amp;&amp; npm run dev -- --host 127.0.0.1 --port 5173
+</code></pre>
+<h3>Seeded Demo Accounts (<code>app/demo_data.py</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Email</th>
+<th>Password</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin</code></td>
+<td><code>admin@library.dev</code></td>
+<td><code>library12345</code></td>
+</tr>
+<tr>
+<td><code>librarian</code></td>
+<td><code>librarian@library.dev</code></td>
+<td><code>library12345</code></td>
+</tr>
+<tr>
+<td><code>member</code></td>
+<td><code>member@library.dev</code></td>
+<td><code>library12345</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Reset Between Runs</h3>
+<pre><code class="language-bash"># Reset dev database cleanly to baseline seed
+.venv/bin/alembic downgrade base
+.venv/bin/alembic upgrade head
+.venv/bin/python -m scripts.seed
+</code></pre>
+<p><em>(Note: <code>tests/conftest.py</code> and <code>tests/team/</code> automatically drop and recreate all tables in <code>library_test</code> per test module/case for isolated repeatable runs.)</em></p>
+<hr />
+<h2>1.3 Selected Module &amp; Two Related Workflows</h2>
+<p><strong>Module</strong>: <strong>Circulation / Lending</strong> (<code>app/services/loan_service.py</code>, <code>app/api/v1/routers/loans.py</code>, <code>frontend/src/pages/BookDetailPage.tsx</code>, <code>MyLoansPage.tsx</code>, <code>StaffLoansPage.tsx</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Starting Condition</th>
+<th>User Action</th>
+<th>Expected Outcome</th>
+<th>Shared Records Read / Changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WF-1: Borrow Book (Create Loan)</strong></td>
+<td>Authenticated active member (or librarian lending on behalf of a member); book exists with at least 1 <code>AVAILABLE</code> physical copy; member has <code>&lt; 5</code> active loans, 0 overdue loans, 0 pending fines, and no competing head-of-queue reservation.</td>
+<td>Member clicks <strong>&quot;Pedir préstamo&quot;</strong> on <code>/books/{id}</code> (or submits <code>POST /api/v1/loans</code> with <code>{ &quot;book_id&quot;: id, &quot;member_id&quot;: optional }</code>).</td>
+<td><code>Loan</code> created (<code>status = active</code>, <code>due_date = today + 14d</code>, <code>renewals = 0</code>); <code>BookCopy.status</code> changes <code>available -&gt; on_loan</code>; if member held head-of-queue <code>Reservation</code>, its <code>status</code> changes <code>pending -&gt; fulfilled</code>.</td>
+<td><strong>Reads</strong>: <code>Member</code>, <code>Book</code>, <code>Reservation</code> queue, <code>Fine</code>, <code>Loan</code> active count, <code>BookCopy</code>. <strong>Changes</strong>: creates <code>Loan</code>, updates <code>BookCopy.status</code>, updates <code>Reservation.status</code>.</td>
+</tr>
+<tr>
+<td><strong>WF-2: Return &amp; Renew Loan</strong></td>
+<td>Authenticated member (for own loan) or staff (for any loan); an existing <code>Loan</code> is in <code>active</code> or <code>overdue</code> state (<code>returned_at IS NULL</code>).</td>
+<td>User clicks <strong>&quot;Renovar&quot;</strong> (<code>POST /api/v1/loans/{id}/renew</code>) or <strong>&quot;Devolver&quot;</strong> (<code>POST /api/v1/loans/{id}/return</code>) on <code>/loans</code> or <code>/staff/loans</code>.</td>
+<td><strong>Renew</strong>: if <code>renewals &lt; 2</code>, not overdue, and no other member has pending reservation, <code>due_date = today + 14d</code> and <code>renewals += 1</code>. <strong>Return</strong>: <code>loan.status = returned</code>, <code>returned_at = today</code>, <code>BookCopy.status</code> changes <code>on_loan -&gt; available</code>; if <code>today &gt; due_date</code>, creates <code>Fine(status=pending, amount=late_days*0.50)</code>; if reservation queue non-empty, sets <code>expires_at = today + 3d</code> on head reservation.</td>
+<td><strong>Reads</strong>: <code>Loan</code> (from WF-1), <code>BookCopy</code>, <code>Reservation</code> queue, <code>Fine</code>. <strong>Changes</strong>: updates <code>Loan</code>, restores <code>BookCopy.status</code>, inserts <code>Fine</code> (which WF-1 reads to block future borrows), updates <code>Reservation.expires_at</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1.4 Functional Requirements (&gt;= 8 across both workflows)</h2>
+<h3>Workflow 1 — Borrow Book</h3>
+<ul>
+<li><strong>FR-01</strong>: An authenticated member or staff user shall be able to borrow an available copy of an existing book (<code>POST /api/v1/loans</code>), transitioning the copy to <code>on_loan</code> and creating an <code>active</code> loan with <code>due_date = loan_date + 14 days</code>.</li>
+<li><strong>FR-02</strong>: Only <code>librarian</code> or <code>admin</code> roles may create a loan on behalf of another <code>member_id</code>; a plain <code>member</code> supplying a different <code>member_id</code> shall receive <code>403 Forbidden</code>.</li>
+<li><strong>FR-03</strong>: The system shall reject borrowing if the member is inactive or expired (<code>403</code>), has any overdue loan (<code>422</code>), has any unpaid fine (<code>422</code>), or has reached <code>MAX_ACTIVE_LOANS = 5</code> (<code>422</code>).</li>
+<li><strong>FR-04</strong>: The system shall reject borrowing if the book has no <code>available</code> copies (<code>409</code>) or if another member is first in the FIFO <code>pending</code> reservation queue (<code>409</code>), and shall mark a matching member's head reservation as <code>fulfilled</code>.</li>
+</ul>
+<h3>Workflow 2 — Return &amp; Renew Loan</h3>
+<ul>
+<li><strong>FR-05</strong>: An authenticated loan owner or staff member shall be able to view loan details (<code>GET /api/v1/loans/{id}</code>) and list loans (<code>GET /api/v1/loans</code>), with plain members scoped strictly to their own loans.</li>
+<li><strong>FR-06</strong>: An active or overdue loan shall be returnable via <code>POST /api/v1/loans/{id}/return</code>, transitioning <code>Loan.status</code> to <code>returned</code>, recording <code>returned_at = today</code>, and restoring <code>BookCopy.status</code> to <code>available</code>.</li>
+<li><strong>FR-07</strong>: Returning a loan past its <code>due_date</code> (<code>late_days &gt; 0</code>) shall automatically create exactly one <code>pending</code> <code>Fine</code> equal to <code>late_days * 0.50</code>, without creating duplicate fines on any edge case.</li>
+<li><strong>FR-08</strong>: Returning a loan while a <code>pending</code> reservation exists for the book shall assign a 3-day hold expiry (<code>today + 3 days</code>) to the first pending reservation if not already set.</li>
+<li><strong>FR-09</strong>: An active, non-overdue loan with <code>renewals &lt; 2</code> and no competing member reservations shall be renewable via <code>POST /api/v1/loans/{id}/renew</code>, incrementing <code>renewals</code> by 1 and resetting <code>due_date = today + 14 days</code>.</li>
+<li><strong>FR-10</strong>: Staff (<code>librarian</code>/<code>admin</code>) shall be able to run <code>POST /api/v1/loans/overdue/refresh</code> to transition active loans past <code>due_date</code> to <code>overdue</code>; plain members shall receive <code>403 Forbidden</code>.</li>
+</ul>
+<hr />
+<h2>1.5 Four Core Business Rules (Test Basis)</h2>
+<ol>
+<li><strong>BR-01 (Boundary / Numerical Limit)</strong>:
+<ul>
+<li>A member may hold at most <code>MAX_ACTIVE_LOANS = 5</code> concurrent active/overdue loans (<code>active_loans &gt;= 5</code> rejects borrow with <code>LoanLimitReachedError</code>, HTTP 422).</li>
+<li>A loan may be renewed at most <code>MAX_RENEWALS = 2</code> times (<code>loan.renewals &gt;= 2</code> rejects renewal with <code>RenewalLimitReachedError</code>, HTTP 422).</li>
+</ul>
+</li>
+<li><strong>BR-02 (Multi-Condition Boolean Decision)</strong>:
+<ul>
+<li>Membership active check (<code>_ensure_membership_active</code>): member is permitted iff <code>member.is_active == True</code> AND <code>(member.membership_expires_at is None OR member.membership_expires_at &gt;= today)</code>; otherwise <code>InactiveMemberError</code> (HTTP 403).</li>
+<li>Borrow eligibility gate: borrowing is permitted iff member has NO overdue loans AND NO unpaid (<code>pending</code>) fines AND <code>&lt; 5</code> active loans AND (reservation queue is empty OR <code>queue[0].member_id == member_id</code>).</li>
+</ul>
+</li>
+<li><strong>BR-03 (State Transition Rule)</strong>:
+<ul>
+<li><code>Loan.status</code> transitions: <code>ACTIVE -&gt; RETURNED</code> (via return), <code>ACTIVE -&gt; OVERDUE</code> (via overdue refresh), <code>OVERDUE -&gt; RETURNED</code> (via return). <code>RETURNED</code> is terminal: neither <code>return_loan</code> nor <code>renew_loan</code> is allowed once <code>loan.status == RETURNED or loan.returned_at is not None</code> (<code>LoanAlreadyReturnedError</code>, HTTP 422).</li>
+<li>Coupled <code>BookCopy.status</code> transition: <code>AVAILABLE -&gt; ON_LOAN</code> on borrow, <code>ON_LOAN -&gt; AVAILABLE</code> on return.</li>
+</ul>
+</li>
+<li><strong>BR-04 (FIFO Queue Priority &amp; Late Fine Calculation)</strong>:
+<ul>
+<li>On return with <code>late_days = max(0, (today - loan.due_date).days) &gt; 0</code>, a <code>Fine</code> is created with <code>amount = late_days * 0.50</code> (<code>Decimal</code>, quantized to <code>0.01</code>) and <code>status = pending</code>, which subsequently blocks <code>FR-03</code> borrows until paid/waived.</li>
+<li>Reservation queue is FIFO (<code>created_at, id</code>); expired holds (<code>expires_at &lt; today</code>) are released (<code>pending -&gt; expired</code>) before checking <code>queue[0]</code>.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2>1.6 User Roles &amp; Permission Differences</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Capabilities in Scope</th>
+<th>Restricted From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>member</code></strong> (<code>member@library.dev</code>)</td>
+<td>Browse books, borrow for self (<code>member_id</code> omitted or self), list/view/renew/return <strong>own</strong> loans only, view own fines.</td>
+<td>Borrowing on behalf of another member (<code>403</code>), viewing/returning/renewing another member's loan (<code>403</code>), running <code>/loans/overdue/refresh</code> (<code>403</code>), accessing <code>/staff/*</code> routes or paying/waiving fines (<code>403</code>).</td>
+</tr>
+<tr>
+<td><strong><code>librarian</code> / <code>admin</code></strong> (<code>librarian@library.dev</code>, <code>admin@library.dev</code>)</td>
+<td>All member actions PLUS borrow on behalf of any <code>member_id</code>, list/view/return/renew <strong>any</strong> member's loan, flag overdue loans (<code>POST /loans/overdue/refresh</code>), pay fines (<code>POST /fines/{id}/pay</code>), manage books/copies/members (<code>admin</code> also waives fines).</td>
+<td>Unauthenticated access (<code>401</code>); invalid business states still rejected (<code>409</code>/<code>422</code>).</td>
+</tr>
+</tbody>
+</table>
+
+</section><section class="section">
+<h1>2. Test Plan, Estimation, Risk Register &amp; Exit Criteria</h1>
+<h2>2.1 Test Plan (ISO/IEC/IEEE 29119-3 Aligned)</h2>
+<h3>Scope</h3>
+<ul>
+<li><strong>In Scope</strong>: Circulation / Lending module (<code>app/services/loan_service.py</code>, <code>app/api/v1/routers/loans.py</code>, <code>app/schemas/loan.py</code>, <code>app/repositories/loan_repository.py</code>, <code>copy_repository.py</code>, <code>reservation_repository.py</code>, <code>fine_repository.py</code>), and the corresponding frontend pages (<code>BookDetailPage.tsx</code>, <code>MyLoansPage.tsx</code>, <code>StaffLoansPage.tsx</code>, <code>LoginPage.tsx</code>, <code>Layout.tsx</code>).</li>
+<li><strong>Out of Scope</strong>: Catalogue authoring/CRUD (<code>authors</code>, <code>publishers</code>, <code>countries</code>, <code>branches</code>) except as seeded test prerequisites. Upstream tests (<code>tests/unit/</code>, <code>tests/integration/</code>) are excluded from team coverage/pass claims and kept separate from <code>tests/team/</code>.</li>
+</ul>
+<h3>Test Approach by Risk Level</h3>
+<table>
+<thead>
+<tr>
+<th>Risk Level (Score = L × I)</th>
+<th>Depth &amp; Required Techniques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Critical / High (15–25)</strong></td>
+<td>100% statement + branch coverage, complete MCC &amp; MC/DC pairs, custom business-rule mutation operators + <code>mutmut</code>, full API EP + 3-point BVA + cross-workflow DB read-back + idempotency checks, Playwright E2E + security RBAC + failure/recovery test.</td>
+</tr>
+<tr>
+<td><strong>Medium (8–14)</strong></td>
+<td>API EP &amp; BVA, Playwright use-case alternative &amp; exception flows, OWASP ZAP passive scan, <code>pip-audit</code>/<code>npm audit</code>, Lighthouse &amp; axe-core audits, k6 load runs (1 VU &amp; 5 VUs).</td>
+</tr>
+<tr>
+<td><strong>Low (1–7)</strong></td>
+<td>Smoke tests, Ruff/Mypy static checks, build verification.</td>
+</tr>
+</tbody>
+</table>
+<h3>Roles &amp; Area Ownership (Equal Split — 2 Members)</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Roll No.</th>
+<th>Primary Owned Areas</th>
+<th>Shared Responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Adnan Ali</strong> (<code>Adnan3974</code>)</td>
+<td><code>24I-3129</code></td>
+<td>Area 1 (SonarQube static analysis &amp; cyclomatic complexity, white-box unit tests + MCC/MC-DC, <code>mutmut</code> + custom mutation operators, GitHub Actions CI quality gate) + Area 3a (Use Cases UC-1 &amp; UC-2, Usability &amp; Accessibility via Playwright + Lighthouse + axe-core + UI fix)</td>
+<td>Test Plan, Risk Register, Defect RCA #1, Progress &amp; Completion Report</td>
+</tr>
+<tr>
+<td><strong>Emaan Hassan</strong> (<code>pixelpisher2024</code>)</td>
+<td><code>24I-3082</code></td>
+<td>Area 2 (OpenAPI spec, automated EP/3-point BVA generator &amp; constraint-change diff, API &amp; integration tests, state transitions, endpoint weakness review) + Area 3b (Use Cases UC-3 &amp; UC-4, Defensive Security via Playwright RBAC + OWASP ZAP passive + <code>pip-audit</code>/<code>npm audit</code>, Performance &amp; Recovery via Grafana k6 + fault injection)</td>
+<td>Three-Point Estimation, Traceability Matrix, Defect RCA #2, Weekly Progress &amp; GQM</td>
+</tr>
+</tbody>
+</table>
+<h3>Test Environment &amp; Test Data</h3>
+<ul>
+<li><strong>Backend</strong>: FastAPI (<code>uvicorn</code>) on <code>http://127.0.0.1:8000</code>, Python 3.12 (<code>.venv</code>).</li>
+<li><strong>Database</strong>: PostgreSQL 16 (<code>postgres:16-alpine</code> on port 5432); <code>library</code> for E2E/k6/ZAP, <code>library_test</code> (auto-recreated per module/case) for unit/API/recovery tests.</li>
+<li><strong>Frontend</strong>: React/Vite on <code>http://127.0.0.1:5173</code>, Chromium via Playwright.</li>
+<li><strong>Synthetic Data</strong>: Deterministic seed (<code>scripts/seed.py</code>: 4 books × 3 copies = 12 copies, 2 branches, 3 roles) + generated EP/BVA datasets (<code>tests/team/datagen/generated_cases.json</code>).</li>
+</ul>
+<h3>Schedule &amp; Milestones</h3>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Target Window</th>
+<th>Key Deliverables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1: Baseline &amp; Scope</td>
+<td>Week 1 (Days 1–2)</td>
+<td>Repo baseline <code>ed5a427</code>, scope, FRs, business rules, seeded Postgres</td>
+</tr>
+<tr>
+<td>M2: Static &amp; White-Box</td>
+<td>Week 1 (Days 3–5)</td>
+<td>SonarQube analysis, manual CFG/V(G), unit + MCC/MC-DC tests (100% stmt/branch)</td>
+</tr>
+<tr>
+<td>M3: OpenAPI, API &amp; Mutation</td>
+<td>Week 2 (Days 1–3)</td>
+<td>OpenAPI generator, EP/BVA API tests, <code>mutmut</code> + custom operators, CI quality gate PRs</td>
+</tr>
+<tr>
+<td>M4: E2E, Usability, Security, Perf</td>
+<td>Week 2 (Days 4–6)</td>
+<td>4 Use Cases, Lighthouse/axe-core before-after, ZAP + audits, k6 + recovery</td>
+</tr>
+<tr>
+<td>M5: Defect RCA &amp; Closure</td>
+<td>Week 2 (Day 7)</td>
+<td>GitHub Issues, 5 Whys + Fishbone, GQM metrics, Completion Report &amp; Release Gate</td>
+</tr>
+</tbody>
+</table>
+<h3>Entry, Exit, Suspension &amp; Resumption Criteria</h3>
+<ul>
+<li><strong>Entry Criteria</strong>: Baseline commit <code>ed5a427</code> builds cleanly; Alembic migrations apply to <code>library</code> &amp; <code>library_test</code>; <code>scripts/seed</code> succeeds; all 10 FRs and 4 BRs reviewed.</li>
+<li><strong>Suspension Criteria</strong>: Database container unreachable, migration failure, &gt; 30% smoke test failure blocking downstream E2E/API execution, or CI runner outage.</li>
+<li><strong>Resumption Criteria</strong>: Root cause resolved, clean DB reset (<code>alembic upgrade head &amp;&amp; python -m scripts.seed</code>), smoke checks green.</li>
+<li><strong>Exit Criteria (Measurable — &gt;= 3, at least 2 tied to highest risks)</strong>:
+<ol>
+<li><strong>EC-1 (Functional / Risk PR-01, PR-02)</strong>: 100% statement and branch coverage on <code>app/services/loan_service.py</code>, 100% pass rate on all team unit, MCC/MC-DC, API (EP/BVA/state-transition/cross-workflow), and E2E use-case tests, and &gt;= 85% mutation score on <code>loan_service.py</code>.</li>
+<li><strong>EC-2 (Security / Risk PR-04, PR-05)</strong>: 100% pass rate on automated RBAC matrix checks across <code>member</code> and <code>librarian</code>/<code>admin</code>; zero Critical/High exploitable findings unmitigated in OWASP ZAP passive scan and <code>pip-audit</code>/<code>npm audit</code> (or documented risk &amp; fix issue logged).</li>
+<li><strong>EC-3 (Performance &amp; Recovery / Risk PR-06, PR-07)</strong>: <code>p95 &lt;= 500 ms</code> and unexpected failure rate <code>&lt; 1.0%</code> across repeated 60-second Grafana k6 runs (1 VU and 5 VUs), plus verified zero-duplicate atomic rollback/recovery on simulated DB failure.</li>
+<li><strong>EC-4 (Usability &amp; Accessibility / Risk PR-08)</strong>: Zero critical/serious <code>@axe-core/playwright</code> violations on the remediated screen and verified before-vs-after Lighthouse Accessibility improvement.</li>
+</ol>
+</li>
+</ul>
+<hr />
+<h2>2.2 Three-Point Effort Estimation (PERT: $E = \frac{O + 4M + P}{6}$, $\sigma = \frac{P - O}{6}$)</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th style="text-align:right">Optimistic $O$ (hrs)</th>
+<th style="text-align:right">Most Likely $M$ (hrs)</th>
+<th style="text-align:right">Pessimistic $P$ (hrs)</th>
+<th style="text-align:right">PERT Estimate $E$ (hrs)</th>
+<th style="text-align:right">Std Dev $\sigma$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope, Setup &amp; Baseline</td>
+<td style="text-align:right">2.0</td>
+<td style="text-align:right">3.0</td>
+<td style="text-align:right">5.0</td>
+<td style="text-align:right">3.17</td>
+<td style="text-align:right">0.50</td>
+</tr>
+<tr>
+<td>SonarQube &amp; Manual CFG/V(G)</td>
+<td style="text-align:right">2.5</td>
+<td style="text-align:right">4.0</td>
+<td style="text-align:right">6.5</td>
+<td style="text-align:right">4.17</td>
+<td style="text-align:right">0.67</td>
+</tr>
+<tr>
+<td>White-Box Unit, MCC &amp; MC/DC</td>
+<td style="text-align:right">5.0</td>
+<td style="text-align:right">7.0</td>
+<td style="text-align:right">11.0</td>
+<td style="text-align:right">7.33</td>
+<td style="text-align:right">1.00</td>
+</tr>
+<tr>
+<td>OpenAPI Spec &amp; Test Data Generator</td>
+<td style="text-align:right">3.0</td>
+<td style="text-align:right">4.5</td>
+<td style="text-align:right">7.0</td>
+<td style="text-align:right">4.67</td>
+<td style="text-align:right">0.67</td>
+</tr>
+<tr>
+<td>API &amp; Integration Testing</td>
+<td style="text-align:right">4.0</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">9.0</td>
+<td style="text-align:right">6.17</td>
+<td style="text-align:right">0.83</td>
+</tr>
+<tr>
+<td>Mutation Testing &amp; CI Quality Gate</td>
+<td style="text-align:right">4.0</td>
+<td style="text-align:right">6.5</td>
+<td style="text-align:right">10.0</td>
+<td style="text-align:right">6.67</td>
+<td style="text-align:right">1.00</td>
+</tr>
+<tr>
+<td>Use Cases, Playwright &amp; Accessibility</td>
+<td style="text-align:right">4.5</td>
+<td style="text-align:right">6.5</td>
+<td style="text-align:right">9.5</td>
+<td style="text-align:right">6.67</td>
+<td style="text-align:right">0.83</td>
+</tr>
+<tr>
+<td>Security (RBAC, ZAP, Dependency Audit)</td>
+<td style="text-align:right">3.0</td>
+<td style="text-align:right">4.5</td>
+<td style="text-align:right">7.0</td>
+<td style="text-align:right">4.67</td>
+<td style="text-align:right">0.67</td>
+</tr>
+<tr>
+<td>Performance (k6) &amp; Recovery Testing</td>
+<td style="text-align:right">3.0</td>
+<td style="text-align:right">4.5</td>
+<td style="text-align:right">7.5</td>
+<td style="text-align:right">4.75</td>
+<td style="text-align:right">0.75</td>
+</tr>
+<tr>
+<td>Test Management, RCA &amp; Final Report</td>
+<td style="text-align:right">3.0</td>
+<td style="text-align:right">5.0</td>
+<td style="text-align:right">8.0</td>
+<td style="text-align:right">5.17</td>
+<td style="text-align:right">0.83</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align:right"><strong>34.0</strong></td>
+<td style="text-align:right"><strong>51.5</strong></td>
+<td style="text-align:right"><strong>80.5</strong></td>
+<td style="text-align:right"><strong>53.44</strong></td>
+<td style="text-align:right"><strong>—</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>(Actual effort will be recorded and compared against PERT estimates in Section 8: Test Completion Report.)</em></p>
+<hr />
+<h2>2.3 Risk Register (8 Product Risks + 2 Project Risks on 5×5 Matrix)</h2>
+<p>Scale: Likelihood $L \in [1..5]$, Impact $I \in [1..5]$, Score $= L \times I$ (Low: 1–7, Medium: 8–14, High: 15–19, Critical: 20–25).</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Type</th>
+<th>Risk Description</th>
+<th style="text-align:right">L</th>
+<th style="text-align:right">I</th>
+<th style="text-align:right">Score</th>
+<th>Level</th>
+<th>Mapped Technique &amp; Depth</th>
+<th>Linked Exit Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PR-01</strong></td>
+<td>Product</td>
+<td>Business-rule bypass on loan limits (<code>MAX_ACTIVE_LOANS=5</code>, <code>MAX_RENEWALS=2</code>), overdue/unpaid-fine blocks, or FIFO reservation priority allows invalid lending.</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">20</td>
+<td><strong>Critical</strong></td>
+<td>100% stmt/branch unit tests, full MCC &amp; MC/DC on <code>LoanService</code>, custom mutation operators (<code>OP-BR1..3</code>), API rule-rejection + DB read-back.</td>
+<td>EC-1</td>
+</tr>
+<tr>
+<td><strong>PR-02</strong></td>
+<td>Product</td>
+<td>Corrupted state transitions between <code>Loan</code> (<code>active/overdue/returned</code>), <code>BookCopy</code> (<code>available/on_loan</code>), and <code>Reservation</code> (<code>pending/fulfilled/expired</code>) leave copies permanently locked or double-loaned.</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">20</td>
+<td><strong>Critical</strong></td>
+<td>State-transition matrix tests (all allowed + disallowed transitions), cross-workflow read-back, recovery rollback test.</td>
+<td>EC-1, EC-3</td>
+</tr>
+<tr>
+<td><strong>PR-03</strong></td>
+<td>Product</td>
+<td>Weak API schema validation (e.g., <code>LoanCreate.book_id &lt;= 0</code> accepted by Pydantic, <code>returned_by_id</code> unused) causes ambiguous 404/500 responses instead of 422 or loses audit trail.</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">16</td>
+<td><strong>High</strong></td>
+<td>OpenAPI-driven EP &amp; 3-point BVA on all path/query/body inputs; endpoint weakness audit + GitHub Issues.</td>
+<td>EC-1</td>
+</tr>
+<tr>
+<td><strong>PR-04</strong></td>
+<td>Product</td>
+<td>Broken role-based access control (IDOR / privilege escalation) lets a <code>member</code> view, renew, return, or borrow on behalf of another member or trigger <code>/overdue/refresh</code>.</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">15</td>
+<td><strong>High</strong></td>
+<td>Playwright RBAC matrix (&gt;= 4 allowed/denied checks) + API negative auth tests (<code>401</code>/<code>403</code>).</td>
+<td>EC-2</td>
+</tr>
+<tr>
+<td><strong>PR-05</strong></td>
+<td>Product</td>
+<td>Missing HTTP security headers, wildcard CORS (<code>*</code>), or vulnerable dependencies expose SPA/API clients to XSS, clickjacking, or token abuse.</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">16</td>
+<td><strong>High</strong></td>
+<td>OWASP ZAP passive scan during live Playwright workflows + <code>pip-audit</code> + <code>npm audit</code> + source corroboration (<code>app/main.py</code>).</td>
+<td>EC-2</td>
+</tr>
+<tr>
+<td><strong>PR-06</strong></td>
+<td>Product</td>
+<td>Repeated/retried requests or mid-transaction DB errors create duplicate <code>Loan</code> or duplicate <code>Fine</code> records.</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">15</td>
+<td><strong>High</strong></td>
+<td>Repeated-request API idempotency tests + controlled DB commit failure &amp; retry recovery test.</td>
+<td>EC-3</td>
+</tr>
+<tr>
+<td><strong>PR-07</strong></td>
+<td>Product</td>
+<td>Latency spike or connection exhaustion under concurrent circulation requests degrades response times beyond <code>p95 &lt;= 500 ms</code>.</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">12</td>
+<td><strong>Medium</strong></td>
+<td>Grafana k6 OSS load tests (1 VU and 5 VUs, 2×60s runs each) measuring p95, RPS, and failure rate.</td>
+<td>EC-3</td>
+</tr>
+<tr>
+<td><strong>PR-08</strong></td>
+<td>Product</td>
+<td>UI accessibility barriers (missing skip links, low color contrast, unlabeled controls/SVGs, unclear error guidance) prevent keyboard-only or assistive-tech users from completing workflows.</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">12</td>
+<td><strong>Medium</strong></td>
+<td>Playwright keyboard-navigation &amp; error-recovery task tests + Lighthouse &amp; <code>@axe-core/playwright</code> before/after fix.</td>
+<td>EC-4</td>
+</tr>
+<tr>
+<td><strong>PJ-01</strong></td>
+<td>Project</td>
+<td>Local toolchain / runtime drift (Node 18 vs Vite/Lighthouse Node 22, Docker permission/startup delays for PostgreSQL, SonarQube, ZAP) blocks automated execution.</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">12</td>
+<td><strong>Medium</strong></td>
+<td>Pinned local Node 22 runtime, Dockerized Postgres/SonarQube/ZAP scripts, reproducible <code>SETUP_AND_SCOPE.md</code>.</td>
+<td>EC-1..EC-4</td>
+</tr>
+<tr>
+<td><strong>PJ-02</strong></td>
+<td>Project</td>
+<td>CI quality gate misconfiguration or accidental escape hatches allows regressions or uncovered business logic to merge unnoticed.</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">8</td>
+<td><strong>Medium</strong></td>
+<td>Strict <code>.github/workflows/ci.yml</code> without <code>continue-on-error</code> or `</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+
+</section><section class="section">
+<h1>3. Static Analysis (SonarQube) &amp; Cyclomatic Complexity</h1>
+<h2>3.1 SonarQube Metrics Summary (<code>library-manager-sqe</code>)</h2>
+<p>Static analysis was executed locally against <strong>SonarQube Community LTS 9.9.8.100196</strong> using <code>sonarsource/sonar-scanner-cli</code> (<code>sonar-project.properties</code>, excluding upstream tests <code>tests/unit/**</code>, <code>tests/integration/**</code>, <code>alembic/**</code>, and <code>node_modules/**</code>). Coverage was imported from our team test suite (<code>tests/team/</code> -&gt; <code>coverage.xml</code>).</p>
+<h3>Project-Level Metrics (<code>3,418 NCLOC</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">Observed Value</th>
+<th style="text-align:center">Rating / Status</th>
+<th>Interpretation (Quality &amp; Risk)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cyclomatic Complexity</strong></td>
+<td style="text-align:right"><code>453</code></td>
+<td style="text-align:center">—</td>
+<td>Total linearly independent paths across backend Python + frontend TypeScript (<code>app/</code> + <code>frontend/src/</code>). Moderate complexity concentrated in <code>LoanService</code> and staff management pages.</td>
+</tr>
+<tr>
+<td><strong>Cognitive Complexity</strong></td>
+<td style="text-align:right"><code>243</code></td>
+<td style="text-align:center">—</td>
+<td>Low-to-moderate mental effort required to read control flow; <code>LoanService</code> accounts for <code>27</code> (<code>11.1%</code>) due to multi-guard validation chains.</td>
+</tr>
+<tr>
+<td><strong>Duplicated Lines (%)</strong></td>
+<td style="text-align:right"><code>0.0%</code> (<code>0</code> blocks)</td>
+<td style="text-align:center">—</td>
+<td>Zero copy-paste duplication detected across 71 analyzed files (<code>BaseService</code>, <code>BaseRepository</code>, and reusable UI components keep duplication clean).</td>
+</tr>
+<tr>
+<td><strong>Code Smells</strong></td>
+<td style="text-align:right"><code>1</code></td>
+<td style="text-align:center"><strong>A (Maintainability)</strong></td>
+<td>Single major smell (<code>python:S1172</code>) in <code>app/services/loan_service.py:132</code>: unused parameter <code>returned_by_id</code> in <code>return_loan()</code>. Signals incomplete audit logging of who processed a return (logged as <strong>DEF-03</strong>).</td>
+</tr>
+<tr>
+<td><strong>Bugs</strong></td>
+<td style="text-align:right"><code>0</code></td>
+<td style="text-align:center"><strong>A (Reliability)</strong></td>
+<td>Zero static reliability bugs (e.g., dead stores, unreachable branches, type errors) flagged by SonarQube or <code>mypy</code>.</td>
+</tr>
+<tr>
+<td><strong>Vulnerabilities</strong></td>
+<td style="text-align:right"><code>0</code></td>
+<td style="text-align:center"><strong>A (Security)</strong></td>
+<td>Zero statically proven taint/injection vulnerabilities in code; however, SonarQube does not catch runtime HTTP header/CORS misconfigurations (covered by OWASP ZAP in Section 6).</td>
+</tr>
+<tr>
+<td><strong>Security Hotspots</strong></td>
+<td style="text-align:right"><code>2</code></td>
+<td style="text-align:center"><strong>To Review</strong></td>
+<td>(1) <code>app/demo_data.py:24</code> (<code>python:S2068</code>): <code>DEMO_PASSWORD = &quot;library12345&quot;</code> hardcoded demo seed credential — safe in dev/demo only, risky if <code>SEED_DEMO_DATA=true</code> is enabled in production. (2) <code>app/core/logging.py:10</code> (<code>python:S4792</code>): standard logger configuration review.</td>
+</tr>
+<tr>
+<td><strong>Coverage (Team Suite Only)</strong></td>
+<td style="text-align:right"><code>66.5%</code> (Line <code>70.3%</code>, Branch <code>38.1%</code>)</td>
+<td style="text-align:center">—</td>
+<td>Reflects <strong>only</strong> <code>tests/team/</code> (upstream tests excluded). Within our target module (<code>app/services/loan_service.py</code>), coverage is <strong>100.0%</strong> (Line <code>100.0%</code>, Branch <code>100.0%</code>). Uncovered code lies strictly in out-of-scope catalogue CRUD (<code>authors</code>, <code>branches</code>, <code>countries</code>, <code>publishers</code>).</td>
+</tr>
+<tr>
+<td><strong>Technical Debt</strong></td>
+<td style="text-align:right"><code>5 min</code> (<code>0.0%</code> ratio)</td>
+<td style="text-align:center"><strong>A</strong></td>
+<td>Minimal remediation debt from the single unused parameter smell.</td>
+</tr>
+<tr>
+<td><strong>Quality Gate</strong></td>
+<td style="text-align:right"><strong>OK</strong></td>
+<td style="text-align:center"><strong>PASS</strong></td>
+<td>Meets default SonarQube gate; in CI we enforce a stricter custom gate (100% <code>loan_service.py</code> branch coverage + &gt;= 85% mutation score).</td>
+</tr>
+</tbody>
+</table>
+<h3>Target Business-Rule Module (<code>app/services/loan_service.py</code>, <code>175 NCLOC</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cyclomatic Complexity</td>
+<td style="text-align:right"><code>38</code></td>
+<td>Sum of independent paths across all 11 methods of <code>LoanService</code></td>
+</tr>
+<tr>
+<td>Cognitive Complexity</td>
+<td style="text-align:right"><code>27</code></td>
+<td>Highest in <code>borrow()</code> and <code>renew_loan()</code></td>
+</tr>
+<tr>
+<td>Coverage (Line / Branch)</td>
+<td style="text-align:right"><code>100.0% / 100.0%</code></td>
+<td><code>121</code> statements, <code>44</code> branches, <code>0</code> missed</td>
+</tr>
+<tr>
+<td>Code Smells / Bugs / Vulns</td>
+<td style="text-align:right"><code>1</code> / <code>0</code> / <code>0</code></td>
+<td>Unused <code>returned_by_id</code> (<code>python:S1172</code>, <code>5 min</code> debt)</td>
+</tr>
+<tr>
+<td>Duplicated Lines</td>
+<td style="text-align:right"><code>0.0%</code></td>
+<td>Clean modular helpers (<code>_ensure_membership_active</code>, <code>_register_fine</code>, <code>_hold_copy_for_next_reservation</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3.2 Manual Cyclomatic Complexity Calculation (<code>LoanService.borrow</code>) vs. Tool</h2>
+<p>We analyze <code>LoanService.borrow(self, *, member_id: int, book_id: int, loaned_by_id: int | None = None)</code> (<code>app/services/loan_service.py</code>, lines 77–130).</p>
+<h3>Control Flow Graph (CFG)</h3>
+<div class="diagram-box">
+<div class="diagram-title">Control Flow Graph — LoanService.borrow() (N=23, E=32, V(G)=11)</div>
+<svg viewBox="0 0 760 410" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:740px;height:auto;font-family:sans-serif;font-size:11px;">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker></defs>
+  <rect x="20" y="15" width="150" height="32" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="95" y="35" text-anchor="middle" fill="#1e1b4b">N1: Entry &amp; lookup member</text>
+  <polygon points="270,12 340,31 270,50 200,31" fill="#fef3c7" stroke="#d97706"/><text x="270" y="35" text-anchor="middle">D1: member None?</text>
+  <rect x="380" y="15" width="145" height="32" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="452" y="35" text-anchor="middle">N3: _ensure_active</text>
+  <polygon points="620,12 700,31 620,50 540,31" fill="#fef3c7" stroke="#d97706"/><text x="620" y="35" text-anchor="middle">D2: has_overdue?</text>
+<p><polygon points="270,92 345,112 270,132 195,112" fill="#fef3c7" stroke="#d97706"/><text x="270" y="116" text-anchor="middle">D3: unpaid fines?</text>
+<polygon points="452,92 535,112 452,132 370,112" fill="#fef3c7" stroke="#d97706"/><text x="452" y="116" text-anchor="middle">D4: loans &gt;= 5?</text>
+<polygon points="620,92 695,112 620,132 545,112" fill="#fef3c7" stroke="#d97706"/><text x="620" y="116" text-anchor="middle">D5: book None?</text></p>
+<p><rect x="20" y="175" width="160" height="34" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="100" y="196" text-anchor="middle">N8: release holds + queue</text>
+<polygon points="270,172 340,192 270,212 200,192" fill="#fef3c7" stroke="#d97706"/><text x="270" y="196" text-anchor="middle">D6a: queue?</text>
+<polygon points="452,172 535,192 452,212 370,192" fill="#fef3c7" stroke="#d97706"/><text x="452" y="196" text-anchor="middle">D6b: q[0]!=member?</text>
+<polygon points="620,172 695,192 620,212 545,192" fill="#fef3c7" stroke="#d97706"/><text x="620" y="196" text-anchor="middle">D7: copy None?</text></p>
+<p><rect x="20" y="260" width="170" height="34" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="105" y="281" text-anchor="middle">N11: Create Loan + ON_LOAN</text>
+<polygon points="270,257 340,277 270,297 200,277" fill="#fef3c7" stroke="#d97706"/><text x="270" y="281" text-anchor="middle">D8a: queue?</text>
+<polygon points="452,257 535,277 452,297 370,277" fill="#fef3c7" stroke="#d97706"/><text x="452" y="281" text-anchor="middle">D8b: q[0]==member?</text>
+<rect x="560" y="260" width="160" height="34" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="640" y="281" text-anchor="middle">N12: FULFILLED -&gt; N13 Commit</text></p>
+<p><rect x="250" y="345" width="260" height="36" rx="8" fill="#fee2e2" stroke="#dc2626"/><text x="380" y="367" text-anchor="middle" fill="#7f1d1d">R1..R7 Exceptions / N13 Return -&gt; Unified Exit (X)</text></p>
+  <line x1="170" y1="31" x2="200" y2="31" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="340" y1="31" x2="380" y2="31" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="525" y1="31" x2="540" y2="31" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="620" y1="50" x2="620" y2="92" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="545" y1="112" x2="535" y2="112" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="370" y1="112" x2="345" y2="112" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="195" y1="112" x2="100" y2="175" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="180" y1="192" x2="200" y2="192" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="340" y1="192" x2="370" y2="192" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="535" y1="192" x2="545" y2="192" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="580" y1="205" x2="180" y2="260" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="190" y1="277" x2="200" y2="277" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="340" y1="277" x2="370" y2="277" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="535" y1="277" x2="560" y2="277" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="380" y1="297" x2="380" y2="345" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="640" y1="294" x2="480" y2="345" stroke="#334155" marker-end="url(#arr)"/>
+</svg>
+</div>
+<h3>Hand Calculation</h3>
+<ul>
+<li><strong>Method 1 — Predicate Count ($V(G) = P + 1$)</strong>:
+<ol>
+<li><code>if member is None</code> (+1)</li>
+<li><code>if await self.loans.has_overdue_for_member(...)</code> (+1)</li>
+<li><code>if await self.fines.count_unpaid_for_member(...)</code> (+1)</li>
+<li><code>if active_loans &gt;= settings.max_active_loans</code> (+1)</li>
+<li><code>if book is None</code> (+1)</li>
+<li><code>if queue</code> (short-circuit <code>and</code> operand 1 at line 103) (+1)</li>
+<li><code>queue[0].member_id != member_id</code> (operand 2 at line 103) (+1)</li>
+<li><code>if copy is None</code> (+1)</li>
+<li><code>if queue</code> (short-circuit <code>and</code> operand 1 at line 126) (+1)</li>
+<li><code>queue[0].member_id == member_id</code> (operand 2 at line 126) (+1)</li>
+</ol>
+<ul>
+<li>Total binary predicates $P = 10 \implies \mathbf{V(G) = 10 + 1 = 11}$.</li>
+</ul>
+</li>
+<li><strong>Method 2 — Graph Formula ($V(G) = E - N + 2$)</strong>:
+<ul>
+<li>Nodes $N = 22$ (entry/sequential blocks <code>N1, N3, N8, N11, N12, N13</code>, 10 decision nodes <code>D1..D5, D6a, D6b, D7, D8a, D8b</code>, 7 exception-raise nodes <code>R1..R7</code> — plus 1 unified Exit node <code>X</code> gives $N = 23$ with edges $E = 32$: $10 \times 2 + 12 \times 1 = 32$).</li>
+<li>$V(G) = E - N + 2 = 32 - 23 + 2 = \mathbf{11}$.</li>
+</ul>
+</li>
+</ul>
+<h3>Comparison with Tools</h3>
+<ul>
+<li><strong>Radon (<code>radon cc -s app/services/loan_service.py</code>)</strong>: Reports <strong><code>11</code></strong> for <code>LoanService.borrow</code> (exact match with our hand calculation) and sum <strong><code>39</code></strong> across all 11 methods (<code>11 + 6 + 4 + 4 + 3 + 3 + 2 + 2 + 2 + 1 + 1 = 39</code>).</li>
+<li><strong>SonarQube (<code>sonarqube_loan_service.json</code>)</strong>: Reports <strong><code>38</code></strong> for <code>app/services/loan_service.py</code>. The <code>-1</code> delta between Radon (<code>39</code>) and SonarQube (<code>38</code>) arises from <code>renew_loan</code> line 163 (<code>any(reservation.member_id != loan.member_id for reservation in queue)</code>): Radon increments complexity for the generator expression comprehension inside <code>any(...)</code>, whereas SonarQube's Python analyzer counts the <code>if</code> statement without adding an extra branch for the inline generator expression. Across <code>borrow()</code>, both tools agree with the hand-calculated structural branching (<code>11</code> paths when including short-circuit <code>and</code> conditions).</li>
+</ul>
+
+</section><section class="section">
+<h1>4. White-Box Unit Testing, Coverage, MCC &amp; MC/DC Analysis</h1>
+<h2>4.1 Statement &amp; Branch Coverage (<code>tests/team/unit/</code>)</h2>
+<p>Using <code>pytest-cov</code> (<code>--cov-branch</code>) on our isolated white-box unit suite (<code>tests/team/unit/test_loan_service_whitebox.py</code> and <code>tests/team/unit/test_circulation_supporting_services.py</code> — 40 unit tests total):</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th style="text-align:right">Statements</th>
+<th style="text-align:right">Missed</th>
+<th style="text-align:right">Branches</th>
+<th style="text-align:right">Partial Branches</th>
+<th style="text-align:right">Stmt + Branch Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/services/loan_service.py</code></td>
+<td style="text-align:right">121</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>100%</strong></td>
+</tr>
+<tr>
+<td><code>app/services/fine_service.py</code></td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>100%</strong></td>
+</tr>
+<tr>
+<td><code>app/services/reservation_service.py</code></td>
+<td style="text-align:right">62</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>100%</strong></td>
+</tr>
+<tr>
+<td><strong>Total Circulation Business Logic</strong></td>
+<td style="text-align:right"><strong>215</strong></td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right"><strong>70</strong></td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right"><strong>100%</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Justification of Uncovered Code Outside Circulation Scope</h3>
+<p>When running <code>tests/team/</code> across the entire <code>app/</code> package (<code>2,177</code> statements, <code>294</code> branches), overall coverage is <code>68%</code> (<code>66.5%</code> in SonarQube). Uncovered modules fall strictly into three non-circulation categories out of our selected test scope:</p>
+<ol>
+<li><strong>Other-Module CRUD Services/Routers/Repositories</strong> (<code>author</code>, <code>branch</code>, <code>country</code>, <code>publisher</code>, <code>book</code>, <code>copy</code>, <code>member</code>, <code>reference_service.py</code>): Out of scope for Circulation workflows (not modified or tested by team scope).</li>
+<li><strong>Startup/CLI Bootstrap (<code>app/demo_data.py</code>, <code>app/core/logging.py</code>, <code>app/db/session.py</code>)</strong>: Tested functionally via live <code>scripts/seed.py</code> and <code>uvicorn</code> startup rather than mocked unit tests.</li>
+<li><strong>Production-Only Config Guards (<code>app/core/config.py:68-73</code>)</strong>: Enforces <code>SECRET_KEY</code> strength only when <code>ENVIRONMENT=production</code>; verified analytically in Section 6 (Security Review).</li>
+</ol>
+<hr />
+<h2>4.2 Complete MCC Tables &amp; Derived MC/DC Pairs (<code>LoanService</code>)</h2>
+<h3>Decision D1: Membership Active Gate (<code>_ensure_membership_active</code>, lines 189–194)</h3>
+<p>Conditions:</p>
+<ul>
+<li>$C_1$: <code>member.is_active == True</code></li>
+<li>$C_2$: <code>member.membership_expires_at is not None</code></li>
+<li>$C_3$: <code>member.membership_expires_at &lt; today</code> (short-circuits when $C_2 = F$)</li>
+<li>Outcome: <code>Allowed = C1 AND (NOT C2 OR NOT C3)</code> (i.e., rejected if <code>NOT C1</code> or <code>(C2 AND C3)</code>).</li>
+</ul>
+<h4>Complete MCC Truth Table (D1)</h4>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>$C_1$ (<code>is_active</code>)</th>
+<th>$C_2$ (<code>expires_at != None</code>)</th>
+<th>$C_3$ (<code>expires_at &lt; today</code>)</th>
+<th>Outcome</th>
+<th>Feasibility</th>
+<th>Covered By Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>T</td>
+<td>T</td>
+<td>F</td>
+<td><strong>Allowed</strong></td>
+<td>Feasible</td>
+<td><code>test_d1_membership_active_mcc_mcdc[True-future-True]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td><strong>Rejected</strong> (<code>InactiveMemberError</code>)</td>
+<td>Feasible</td>
+<td><code>test_d1_membership_active_mcc_mcdc[True-past-False]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>T</td>
+<td>F</td>
+<td>* (N/A)</td>
+<td><strong>Allowed</strong></td>
+<td>Feasible</td>
+<td><code>test_d1_membership_active_mcc_mcdc[True-None-True]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>F</td>
+<td>T</td>
+<td>F</td>
+<td><strong>Rejected</strong> (<code>InactiveMemberError</code>)</td>
+<td>Feasible</td>
+<td><code>test_d1_membership_active_mcc_mcdc[False-future-False]</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>F</td>
+<td>T</td>
+<td>T</td>
+<td><strong>Rejected</strong> (<code>InactiveMemberError</code>)</td>
+<td>Feasible</td>
+<td><code>test_d1_membership_active_mcc_mcdc[False-past-False]</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>F</td>
+<td>F</td>
+<td>* (N/A)</td>
+<td><strong>Rejected</strong> (<code>InactiveMemberError</code>)</td>
+<td>Feasible</td>
+<td><code>test_d1_membership_active_mcc_mcdc[False-None-False]</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>(Rows where $C_2 = F$ collapse $C_3$ because <code>expires_at &lt; today</code> is unreachable when <code>expires_at is None</code>.)</em></p>
+<h4>Minimal MC/DC Independence Pairs (D1)</h4>
+<ul>
+<li><strong>$C_1$ independence</strong>: <strong>Row 1 (<code>T, T, F -&gt; Allowed</code>) vs. Row 4 (<code>F, T, F -&gt; Rejected</code>)</strong> ($C_2, C_3$ held constant).</li>
+<li><strong>$C_3$ independence</strong>: <strong>Row 1 (<code>T, T, F -&gt; Allowed</code>) vs. Row 2 (<code>T, T, T -&gt; Rejected</code>)</strong> ($C_1, C_2$ held constant).</li>
+<li><strong>$C_2$ independence</strong>: <strong>Row 2 (<code>T, T, T -&gt; Rejected</code>) vs. Row 3 (<code>T, F, N/A -&gt; Allowed</code>)</strong> ($C_1$ held <code>T</code>; flipping $C_2$ from <code>T</code> to <code>F</code> disables expiration check and flips outcome).</li>
+</ul>
+<hr />
+<h3>Decision D2: Borrow Reservation Priority (<code>borrow</code>, line 103 &amp; line 126)</h3>
+<p>Decision: <code>if queue and queue[0].member_id != member_id:</code></p>
+<ul>
+<li>$A$: <code>bool(queue)</code> (non-empty reservation queue)</li>
+<li>$B$: <code>queue[0].member_id != member_id</code> (first reservation belongs to another member; unreachable when $A = F$)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>$A$ (<code>queue</code>)</th>
+<th>$B$ (<code>head != member_id</code>)</th>
+<th>Outcome</th>
+<th>Covered By Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>F</td>
+<td>* (N/A)</td>
+<td><strong>Allowed</strong>, no reservation fulfilled</td>
+<td><code>test_d2_borrow_reservation_queue_mcc_mcdc[None-False-False]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>T</td>
+<td>T</td>
+<td><strong>Rejected</strong> (<code>409 book_reserved</code>)</td>
+<td><code>test_d2_borrow_reservation_queue_mcc_mcdc[99-True-False]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>T</td>
+<td>F</td>
+<td><strong>Allowed</strong>, reservation <code>FULFILLED</code></td>
+<td><code>test_d2_borrow_reservation_queue_mcc_mcdc[1-False-True]</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>MC/DC Pairs</strong>: $A$: <strong>Row 1 vs. Row 2</strong>; $B$: <strong>Row 2 vs. Row 3</strong>.</li>
+</ul>
+<hr />
+<h3>Decision D3: Return Terminal-State Guard (<code>return_loan</code>, line 136)</h3>
+<p>Decision: <code>if loan.status == LoanStatus.RETURNED or loan.returned_at is not None:</code></p>
+<ul>
+<li>$C_1$: <code>loan.status == LoanStatus.RETURNED</code></li>
+<li>$C_2$: <code>loan.returned_at is not None</code></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>$C_1$</th>
+<th>$C_2$</th>
+<th>Outcome</th>
+<th>Covered By Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>T</td>
+<td>T</td>
+<td><strong>Rejected</strong> (<code>LoanAlreadyReturnedError</code>)</td>
+<td><code>test_d3_return_guard_mcc_mcdc[RETURNED-today-True]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>T</td>
+<td>F</td>
+<td><strong>Rejected</strong> (<code>LoanAlreadyReturnedError</code>)</td>
+<td><code>test_d3_return_guard_mcc_mcdc[RETURNED-None-True]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>F</td>
+<td>T</td>
+<td><strong>Rejected</strong> (<code>LoanAlreadyReturnedError</code>)</td>
+<td><code>test_d3_return_guard_mcc_mcdc[ACTIVE-today-True]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>F</td>
+<td>F</td>
+<td><strong>Allowed</strong> (transitions to <code>RETURNED</code>)</td>
+<td><code>test_d3_return_guard_mcc_mcdc[OVERDUE-None-False]</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>MC/DC Pairs</strong>: $C_1$: <strong>Row 2 (<code>T, F -&gt; Rejected</code>) vs. Row 4 (<code>F, F -&gt; Allowed</code>)</strong>; $C_2$: <strong>Row 3 (<code>F, T -&gt; Rejected</code>) vs. Row 4 (<code>F, F -&gt; Allowed</code>)</strong>.</li>
+</ul>
+<hr />
+<h3>Decision D4: Hold Assignment on Return (<code>_hold_copy_for_next_reservation</code>, line 218)</h3>
+<p>Decision: <code>if queue and queue[0].expires_at is None:</code></p>
+<ul>
+<li>$A$: <code>bool(queue)</code></li>
+<li>$B$: <code>queue[0].expires_at is None</code></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>$A$</th>
+<th>$B$</th>
+<th>Outcome</th>
+<th>Covered By Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>F</td>
+<td>*</td>
+<td>No hold expiry set</td>
+<td><code>test_d4_hold_copy_for_next_reservation_mcc_mcdc[None-False-False]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>T</td>
+<td>T</td>
+<td>Sets <code>expires_at = today + 3d</code></td>
+<td><code>test_d4_hold_copy_for_next_reservation_mcc_mcdc[None-True-True]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>T</td>
+<td>F</td>
+<td>Preserves existing <code>expires_at</code></td>
+<td><code>test_d4_hold_copy_for_next_reservation_mcc_mcdc[tomorrow-True-False]</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>MC/DC Pairs</strong>: $A$: <strong>Row 1 vs. Row 2</strong>; $B$: <strong>Row 2 vs. Row 3</strong>.</li>
+</ul>
+
+</section><section class="section">
+<h1>5. Requirements Traceability Matrix (RTM)</h1>
+<p>Every functional requirement (<code>FR-01..FR-10</code>) and business rule (<code>BR-01..BR-04</code>) is traced forward to Unit/MCC/MC-DC tests, API/EP/BVA tests, E2E Use-Case tests, and Security/Recovery checks.</p>
+<table>
+<thead>
+<tr>
+<th>Req / Rule</th>
+<th>Description</th>
+<th>Unit / MCC / MC-DC (<code>tests/team/unit/</code>)</th>
+<th>API / EP / BVA (<code>tests/team/api/</code>)</th>
+<th>E2E / Use Case (<code>tests/team/e2e/</code>)</th>
+<th>Security / Recovery / Perf</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FR-01</strong></td>
+<td>Borrow available copy (<code>POST /loans</code>, <code>due_date=+14d</code>)</td>
+<td><code>test_borrow_releases_expired_holds_and_succeeds_without_queue</code></td>
+<td><code>test_borrow_and_return_shared_records_readback</code>, <code>test_borrow_book_id_ep_and_3point_bva</code></td>
+<td><code>UC-1 Main + Alt-1</code></td>
+<td><code>test_borrow_commit_failure_rollback_and_clean_retry</code>, <code>SEC-RBAC-01</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>FR-02</strong></td>
+<td>Role restriction on lending for another member</td>
+<td><code>app/api/v1/routers/loans.py</code> auth dependency</td>
+<td><code>test_single_copy_repeated_borrow_no_duplicates_and_rbac</code></td>
+<td><code>UC-4</code></td>
+<td><code>SEC-RBAC-02</code>, <code>SEC-RBAC-05</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>FR-03</strong></td>
+<td>Reject inactive/expired, overdue, unpaid fine, or &gt;= 5 loans</td>
+<td><code>test_borrow_rejects_overdue_member</code>, <code>test_borrow_rejects_unpaid_fines</code>, <code>test_borrow_rejects_at_or_above_max_active_loans_br01</code>, <code>D1 MCC/MC-DC</code></td>
+<td><code>test_max_active_loans_boundary_and_rejection_readback</code>, <code>test_late_return_creates_single_fine_and_blocks_next_borrow</code>, <code>test_single_copy_repeated_borrow_no_duplicates_and_rbac</code></td>
+<td><code>UC-1 Exception-2</code>, <code>Task 1 (Usability)</code></td>
+<td><code>SEC-RBAC</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>FR-04</strong></td>
+<td>Reject 0 copies (<code>409</code>), FIFO reservation block (<code>409</code>), fulfill head reservation</td>
+<td><code>test_borrow_no_available_copies_raises</code>, <code>D2 MCC/MC-DC</code></td>
+<td><code>test_single_copy_repeated_borrow_no_duplicates_and_rbac</code></td>
+<td><code>UC-1 Alt-2</code></td>
+<td><code>test_borrow_commit_failure_rollback_and_clean_retry</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>FR-05</strong></td>
+<td>List/Get loans (<code>GET /loans</code>, <code>GET /loans/{id}</code>), scoped by role</td>
+<td><code>test_list_loans_delegates_to_repository</code>, <code>test_get_loan_not_found_raises</code></td>
+<td><code>test_list_loans_ep_and_3point_bva</code>, <code>test_get_loan_id_ep_and_3point_bva</code></td>
+<td><code>UC-2</code>, <code>UC-3</code>, <code>UC-4</code></td>
+<td><code>SEC-RBAC-03</code>, <code>k6_circulation.js</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>FR-06</strong></td>
+<td>Return active/overdue loan (<code>POST /loans/{id}/return</code>)</td>
+<td><code>test_return_loan_on_time_no_fine_and_no_reservation</code>, <code>D3 MCC/MC-DC</code></td>
+<td><code>test_borrow_and_return_shared_records_readback</code></td>
+<td><code>UC-3 Main + Alt-1</code>, <code>Task 2 (Keyboard)</code></td>
+<td><code>SEC-RBAC-03</code>, <code>SEC-RBAC-05</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>FR-07</strong></td>
+<td>Late return creates single <code>pending</code> <code>Fine = late_days * 0.50</code></td>
+<td><code>test_return_loan_late_creates_fine_and_respects_existing_fine_guard</code>, <code>TestFineServiceWhitebox</code></td>
+<td><code>test_late_return_creates_single_fine_and_blocks_next_borrow</code></td>
+<td><code>UC-3</code></td>
+<td><code>SEC-RBAC-07</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>FR-08</strong></td>
+<td>Hold copy (<code>expires_at=+3d</code>) for next pending reservation</td>
+<td><code>D4 MCC/MC-DC</code>, <code>TestReservationServiceWhitebox</code></td>
+<td><code>test_renew_boundary_and_reservation_conflict</code></td>
+<td><code>UC-2 Exception-2</code></td>
+<td>—</td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>FR-09</strong></td>
+<td>Renew active loan (<code>&lt; 2</code> renewals, not overdue, not reserved)</td>
+<td><code>test_renew_loan_*</code> (all 5 branches)</td>
+<td><code>test_renew_boundary_and_reservation_conflict</code></td>
+<td><code>UC-2 Main + Alt-1 + Alt-2 + Exception-1/2</code></td>
+<td>—</td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>FR-10</strong></td>
+<td>Staff-only overdue refresh (<code>POST /loans/overdue/refresh</code>)</td>
+<td><code>test_refresh_overdue_empty_and_non_empty</code></td>
+<td><code>test_late_return_creates_single_fine_and_blocks_next_borrow</code></td>
+<td><code>UC-3 Exception-2</code></td>
+<td><code>SEC-RBAC-04</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>BR-01</strong></td>
+<td>Numerical limits (<code>MAX_ACTIVE_LOANS=5</code>, <code>MAX_RENEWALS=2</code>)</td>
+<td><code>test_borrow_rejects_at_or_above_max_active_loans_br01</code>, <code>test_renew_loan_rejects_at_max_renewals_br01</code>, <code>OP-BR1-A/B</code></td>
+<td><code>test_max_active_loans_boundary_and_rejection_readback</code>, <code>test_renew_boundary_and_reservation_conflict</code></td>
+<td><code>UC-1 Exc-2</code>, <code>UC-2 Exc-1</code></td>
+<td><code>OP-BR1-A/B</code> mutants killed</td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>BR-02</strong></td>
+<td>Multi-condition eligibility &amp; active/unexpired membership</td>
+<td><code>D1 MCC/MC-DC</code> (6 rows), <code>OP-BR2-A</code></td>
+<td><code>test_single_copy_repeated_borrow_no_duplicates_and_rbac</code></td>
+<td><code>UC-1</code>, <code>Task 1</code></td>
+<td><code>OP-BR2-A</code> mutant killed</td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>BR-03</strong></td>
+<td>State transitions (<code>ACTIVE/OVERDUE -&gt; RETURNED</code>, <code>AVAILABLE &lt;-&gt; ON_LOAN</code>)</td>
+<td><code>D3 MCC/MC-DC</code> (4 rows), <code>OP-BR3-A</code></td>
+<td><code>test_borrow_and_return_shared_records_readback</code>, <code>test_late_return_creates_single_fine_and_blocks_next_borrow</code></td>
+<td><code>UC-3 Exc-1</code></td>
+<td><code>OP-BR3-A</code> mutant killed</td>
+<td>Covered</td>
+</tr>
+<tr>
+<td><strong>BR-04</strong></td>
+<td>FIFO reservation queue &amp; late-fine generation</td>
+<td><code>D2 MCC/MC-DC</code>, <code>D4 MCC/MC-DC</code>, <code>OP-BR4-A/B</code></td>
+<td><code>test_renew_boundary_and_reservation_conflict</code>, <code>test_late_return_creates_single_fine_and_blocks_next_borrow</code></td>
+<td><code>UC-2 Exc-2</code></td>
+<td><code>OP-BR4-A/B</code> mutants killed</td>
+<td>Covered</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Requirements Coverage</strong>: <code>10 / 10</code> Functional Requirements (<strong>100%</strong>) and <code>4 / 4</code> Business Rules (<strong>100%</strong>).</p>
+
+</section><section class="section">
+<h1>6. Automated Test Data Generation &amp; API / Integration Testing</h1>
+<h2>6.1 OpenAPI Specification &amp; Automated Generator (<code>scripts/team/generate_test_data.py</code>)</h2>
+<ul>
+<li><strong>Primary Spec</strong>: <code>docs/team/openapi-circulation.yaml</code> (<code>6</code> circulation endpoints: <code>GET /api/v1/loans</code>, <code>POST /api/v1/loans</code>, <code>GET /api/v1/loans/{loan_id}</code>, <code>POST /api/v1/loans/{loan_id}/return</code>, <code>POST /api/v1/loans/{loan_id}/renew</code>, <code>POST /api/v1/loans/overdue/refresh</code>).</li>
+<li><strong>Generator Output</strong>: <code>tests/team/datagen/generated_cases.json</code>, directly consumed by <code>tests/team/api/test_circulation_api.py</code> via <code>@pytest.mark.parametrize</code>.</li>
+<li><strong>Generated Coverage</strong>:
+<ul>
+<li><strong>Equivalence Partitioning (EP)</strong>: Valid in-range, invalid below-min, invalid above-max, invalid type (<code>&quot;not_an_int&quot;</code> / <code>&quot;not_a_bool&quot;</code>), invalid/null required field, and every valid/invalid enum (<code>active</code>, <code>returned</code>, <code>overdue</code>, <code>&quot;invalid_status&quot;</code>), with one invalid value per test case.</li>
+<li><strong>3-Point BVA</strong>: <code>min - 1</code>, <code>min</code>, <code>min + 1</code>, <code>max - 1</code>, <code>max</code>, <code>max + 1</code> on every integer input (<code>page</code>, <code>size</code>, <code>member_id</code>, <code>book_id</code>, <code>loan_id</code>).</li>
+</ul>
+</li>
+</ul>
+<h3>Effect of Modifying Two Constraints (<code>openapi-circulation-modified.yaml</code>)</h3>
+<p>We modified two constraints and re-ran the generator into <code>tests/team/datagen/generated_cases_modified.json</code>:</p>
+<ol>
+<li><strong><code>GET /api/v1/loans</code> query param <code>size</code></strong>: narrowed from <code>[1, 100]</code> to <code>[5, 50]</code>.
+<ul>
+<li>3-point BVA shifted from <code>[0, 1, 2, 99, 100, 101]</code> to <strong><code>[4, 5, 6, 49, 50, 51]</code></strong>; EP <code>valid_in_range</code> sample shifted from <code>50</code> to <strong><code>27</code></strong>.</li>
+</ul>
+</li>
+<li><strong><code>LoanCreate.book_id</code> (<code>POST /api/v1/loans</code>)</strong>: narrowed from <code>[1, 1000000]</code> to <code>[1, 500]</code>.
+<ul>
+<li>3-point BVA upper boundary shifted from <code>[999999, 1000000, 1000001]</code> to <strong><code>[499, 500, 501]</code></strong>; EP <code>valid_in_range</code> sample shifted from <code>500000</code> to <strong><code>250</code></strong>.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2>6.2 State Transitions Tested (<code>tests/team/api/test_circulation_api.py</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>State</th>
+<th>Allowed Transition Tested</th>
+<th>Disallowed Transition Tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Loan</code></td>
+<td><code>(none)</code></td>
+<td><code>-&gt; ACTIVE</code> (<code>POST /loans</code> -&gt; 201)</td>
+<td>Borrow at limit (<code>&gt;= 5</code>), overdue, or unpaid fine -&gt; 422</td>
+</tr>
+<tr>
+<td><code>Loan</code></td>
+<td><code>ACTIVE</code></td>
+<td><code>-&gt; RETURNED</code> (<code>POST /loans/{id}/return</code> -&gt; 200), <code>-&gt; OVERDUE</code> (<code>/overdue/refresh</code>), <code>renewals + 1</code> (<code>/renew</code>)</td>
+<td><code>renewals &gt;= 2</code> (<code>MAX_RENEWALS</code>) -&gt; 422; renew while reserved -&gt; 409</td>
+</tr>
+<tr>
+<td><code>Loan</code></td>
+<td><code>OVERDUE</code></td>
+<td><code>-&gt; RETURNED</code> (<code>POST /loans/{id}/return</code> -&gt; 200 + Fine)</td>
+<td><code>OVERDUE -&gt; RENEW</code> -&gt; 422</td>
+</tr>
+<tr>
+<td><code>Loan</code></td>
+<td><code>RETURNED</code></td>
+<td><em>(Terminal)</em></td>
+<td><code>RETURNED -&gt; RETURNED</code> -&gt; 422; <code>RETURNED -&gt; RENEW</code> -&gt; 422</td>
+</tr>
+<tr>
+<td><code>BookCopy</code></td>
+<td><code>AVAILABLE</code></td>
+<td><code>-&gt; ON_LOAN</code> (on borrow)</td>
+<td>Borrow when <code>0</code> available copies (<code>LOST</code>/all <code>ON_LOAN</code>) -&gt; 409</td>
+</tr>
+<tr>
+<td><code>BookCopy</code></td>
+<td><code>ON_LOAN</code></td>
+<td><code>-&gt; AVAILABLE</code> (on return)</td>
+<td>Double-borrow of same single copy -&gt; 409</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6.3 Endpoint Weaknesses Discovered During API Testing</h2>
+<ol>
+<li><strong>DEF-01 — Missing lower-bound (<code>gt=0</code>) schema validation on IDs</strong> (<code>app/schemas/loan.py</code>, <code>app/api/v1/routers/loans.py</code>): <code>LoanCreate.book_id</code>, <code>LoanCreate.member_id</code>, and path parameter <code>loan_id</code> accept <code>0</code> and negative integers (e.g., <code>-1</code>), passing Pydantic validation and hitting PostgreSQL only to return <code>404 Not Found</code> (or <code>200 []</code> on <code>GET /loans?member_id=-1</code>) instead of <code>422 Unprocessable Entity</code>.</li>
+<li><strong>DEF-02 — Unbounded <code>page</code> query parameter in pagination</strong> (<code>app/core/pagination.py:16</code>): <code>page</code> has <code>ge=1</code> with no upper bound (<code>le=...</code>). Requesting <code>?page=1001</code> or <code>?page=999999999</code> succeeds with <code>200 OK</code> and causes an expensive <code>OFFSET</code> scan in PostgreSQL.</li>
+<li><strong>DEF-03 — Unused <code>returned_by_id</code> audit parameter</strong> (<code>app/services/loan_service.py:132</code>): <code>loans.py:81</code> passes <code>returned_by_id=current.id</code>, but <code>LoanService.return_loan</code> ignores it (no column on <code>Loan</code>), losing staff auditability of returns (also flagged by SonarQube <code>python:S1172</code>).</li>
+<li><strong>DEF-04 — Non-idempotent <code>POST /api/v1/loans</code> on multi-copy titles</strong>: When a title has &gt;= 2 available copies, two identical retried <code>POST /api/v1/loans</code> calls create two active loans for the same member unless an idempotency key or per-member active-title guard is enforced.</li>
+<li><strong>DEF-05 — <code>renew_loan</code> resets <code>due_date</code> from <code>today</code> and skips membership-expiry check</strong> (<code>app/services/loan_service.py:151-173</code>): Renewing early truncates remaining days (<code>today + 14d</code> instead of <code>due_date + 14d</code>) and does not call <code>_ensure_membership_active</code>.</li>
+</ol>
+
+</section><section class="section">
+<h1>7. Use Case Specifications, E2E Automation, Usability &amp; Accessibility</h1>
+<h2>7.1 Use Case Specifications (4 Use Cases — 2 per Member)</h2>
+<h3>UC-1 (Adnan Ali, <code>24I-3129</code>): Borrow an Available Book</h3>
+<ul>
+<li><strong>Actor</strong>: Authenticated <code>member</code> (or <code>librarian</code>/<code>admin</code>).</li>
+<li><strong>Preconditions</strong>: User is authenticated; target book (<code>Book #1</code>) has <code>available_copies &gt;= 1</code>; member is active, unexpired, has <code>&lt; 5</code> active loans, <code>0</code> overdue loans, <code>0</code> pending fines, and no competing head-of-queue reservation.</li>
+<li><strong>Main Flow</strong>:
+<ol>
+<li>Member opens <code>/books/1</code> (<code>BookDetailPage</code>).</li>
+<li>Clicks <strong>&quot;Pedir préstamo&quot;</strong>.</li>
+<li>System invokes <code>POST /api/v1/loans</code> (<code>{ book_id: 1 }</code>) and displays <strong>&quot;Préstamo creado. Revisa la fecha de devolución en 'Mis préstamos'.&quot;</strong></li>
+</ol>
+</li>
+<li><strong>Alternative Flows</strong>:
+<ul>
+<li><strong>Alt-1</strong>: Member searches catalogue on <code>/</code> (<code>#search</code>), clicks <strong>&quot;Buscar&quot;</strong>, selects matching book card to reach <code>/books/1</code>, and borrows.</li>
+<li><strong>Alt-2</strong>: When all copies are checked out (<code>available_copies === 0</code>), UI replaces <strong>&quot;Pedir préstamo&quot;</strong> with <strong>&quot;Reservar&quot;</strong> (<code>POST /api/v1/reservations</code>).</li>
+</ul>
+</li>
+<li><strong>Exception Flows</strong>:
+<ul>
+<li><strong>Exc-1</strong>: Unauthenticated visitor clicks <strong>&quot;Ingresar para pedir&quot;</strong> -&gt; redirected to <code>/login</code>; zero loans created.</li>
+<li><strong>Exc-2</strong>: Member already holds <code>MAX_ACTIVE_LOANS = 5</code> -&gt; UI displays <code>&quot;The member already has 5 active loans.&quot;</code>; <code>available_copies</code> remains unchanged.</li>
+</ul>
+</li>
+<li><strong>Postconditions</strong>: <code>Loan</code> created (<code>status = active</code>, <code>due_date = today + 14d</code>); <code>Book.available_copies</code> decremented by 1; loan appears on <code>/loans</code>.</li>
+</ul>
+<h3>UC-2 (Adnan Ali, <code>24I-3129</code>): Renew an Active Loan</h3>
+<ul>
+<li><strong>Actor</strong>: Authenticated <code>member</code> (own loan) or <code>librarian</code> (any active loan).</li>
+<li><strong>Preconditions</strong>: An <code>active</code> non-overdue loan exists with <code>renewals &lt; 2</code>.</li>
+<li><strong>Main Flow</strong>:
+<ol>
+<li>Member navigates to <code>/loans</code> (<code>MyLoansPage</code>).</li>
+<li>Clicks <strong>&quot;Renovar&quot;</strong> on an active loan.</li>
+<li>System invokes <code>POST /api/v1/loans/{id}/renew</code> and displays <strong>&quot;Préstamo #id renovado hasta el ...&quot;</strong>.</li>
+</ol>
+</li>
+<li><strong>Alternative Flows</strong>:
+<ul>
+<li><strong>Alt-1</strong>: Member performs a 2nd renewal (<code>Renovaciones: 2</code>), further updating <code>due_date</code>.</li>
+<li><strong>Alt-2</strong>: Librarian navigates to <code>/staff/loans</code>, filters <code>Activos</code>, and clicks <strong>&quot;Renovar&quot;</strong> on a member's loan.</li>
+</ul>
+</li>
+<li><strong>Exception Flows</strong>:
+<ul>
+<li><strong>Exc-1</strong>: Member clicks <strong>&quot;Renovar&quot;</strong> when <code>renewals == 2</code> -&gt; UI displays <code>&quot;A loan can only be renewed 2 times.&quot;</code>; <code>renewals</code> stays <code>2</code> after page reload.</li>
+<li><strong>Exc-2</strong>: Another member holds a <code>pending</code> reservation for the title -&gt; UI displays <code>&quot;The title is reserved by another member and cannot be renewed.&quot;</code>.</li>
+</ul>
+</li>
+<li><strong>Postconditions</strong>: <code>Loan.renewals</code> incremented by 1 (max 2); <code>Loan.due_date</code> updated to <code>today + 14d</code>.</li>
+</ul>
+<h3>UC-3 (Emaan Hassan, <code>24I-3082</code>): Return a Borrowed Book</h3>
+<ul>
+<li><strong>Actor</strong>: Authenticated <code>member</code> (own loan) or <code>librarian</code> (any loan).</li>
+<li><strong>Preconditions</strong>: Active or overdue <code>Loan</code> exists (<code>status != returned</code>).</li>
+<li><strong>Main Flow</strong>:
+<ol>
+<li>Member opens <code>/loans</code>.</li>
+<li>Clicks <strong>&quot;Devolver&quot;</strong> on the target loan.</li>
+<li>System invokes <code>POST /api/v1/loans/{id}/return</code> and displays <strong>&quot;Préstamo #id devuelto.&quot;</strong>.</li>
+</ol>
+</li>
+<li><strong>Alternative Flows</strong>:
+<ul>
+<li><strong>Alt-1</strong>: Librarian opens <code>/staff/loans</code>, filters <code>Activos</code>, and returns a member's loan on their behalf.</li>
+<li><strong>Alt-2</strong>: Librarian filters <code>/staff/loans</code> by <code>Devueltos</code> (<code>returned</code>) to audit completed returns.</li>
+</ul>
+</li>
+<li><strong>Exception Flows</strong>:
+<ul>
+<li><strong>Exc-1</strong>: Repeated return attempt on an already-returned loan -&gt; rejected with HTTP <code>422</code> (<code>LoanAlreadyReturnedError</code>); <code>available_copies</code> does not double-increment.</li>
+<li><strong>Exc-2</strong>: Plain <code>member</code> navigates directly to <code>/staff/loans</code> -&gt; <code>StaffRoute</code> denies access and redirects out of staff panel.</li>
+</ul>
+</li>
+<li><strong>Postconditions</strong>: <code>Loan.status = returned</code>; <code>Book.available_copies</code> incremented by 1; if returned after <code>due_date</code>, single <code>pending</code> <code>Fine</code> created.</li>
+</ul>
+<h3>UC-4 (Emaan Hassan, <code>24I-3082</code>): Authenticate &amp; Register for Circulation Access</h3>
+<ul>
+<li><strong>Actor</strong>: Unauthenticated user / registered <code>member</code> / <code>librarian</code>.</li>
+<li><strong>Preconditions</strong>: Application is running with seeded users.</li>
+<li><strong>Main Flow</strong>:
+<ol>
+<li>User opens <code>/login</code>, enters valid credentials (<code>#email</code>, <code>#password</code>), and submits <strong>&quot;Entrar&quot;</strong>.</li>
+<li>System stores JWT and redirects to <code>/</code>.</li>
+</ol>
+</li>
+<li><strong>Alternative Flows</strong>:
+<ul>
+<li><strong>Alt-1</strong>: User clicks demo quick-fill button (<strong>&quot;Bibliotecario&quot;</strong>) on <code>/login</code> and submits to access <strong>&quot;Panel&quot;</strong>.</li>
+<li><strong>Alt-2</strong>: New user opens <code>/register</code>, fills <code>#full_name</code>, <code>#email</code>, <code>#password</code>, clicks <strong>&quot;Crear cuenta y entrar&quot;</strong>, and is auto-logged in with role <code>member</code>.</li>
+</ul>
+</li>
+<li><strong>Exception Flows</strong>:
+<ul>
+<li><strong>Exc-1</strong>: Invalid password on <code>/login</code> -&gt; displays <code>&quot;Incorrect email or password.&quot;</code> error alert; user remains on <code>/login</code>.</li>
+<li><strong>Exc-2</strong>: Unauthenticated visit to protected <code>/loans</code> -&gt; <code>ProtectedRoute</code> redirects to <code>/login</code>.</li>
+</ul>
+</li>
+<li><strong>Postconditions</strong>: Authenticated session reflects exact user role; unauthorized routes remain blocked.</li>
+</ul>
+<p><strong>Automation</strong>: All 4 use cases + 2 usability/keyboard task tests + RBAC access checks executed via Playwright (<code>tests/team/e2e/circulation.spec.ts</code>): <strong>11 / 11 passed (31.4s)</strong>.</p>
+<hr />
+<h2>7.2 Automated Usability &amp; Keyboard Navigation Tasks</h2>
+<ol>
+<li><strong>Task 1 (WF-1 Borrow Error-Recovery)</strong>: Member at <code>MAX_ACTIVE_LOANS = 5</code> attempts to borrow <code>Book #4</code> on <code>/books/4</code>. Application renders clear actionable error (<code>&quot;The member already has 5 active loans.&quot;</code>). After returning 1 active loan, re-clicking <strong>&quot;Pedir préstamo&quot;</strong> displays <strong>&quot;Préstamo creado.&quot;</strong>.</li>
+<li><strong>Task 2 (WF-2 Return + Pure Keyboard Navigation)</strong>: On <code>/login</code>, Playwright verifies <code>Tab</code> focus order (<code>#email</code> -&gt; <code>#password</code> -&gt; <code>Entrar</code> submit button) and submits with <code>Enter</code>; on <code>/loans</code>, focuses <strong>&quot;Devolver&quot;</strong> and submits with <code>Enter</code>, confirming <strong>&quot;Préstamo #id devuelto.&quot;</strong>.</li>
+</ol>
+<hr />
+<h2>7.3 Lighthouse &amp; <code>@axe-core/playwright</code> Audit (Before vs. After Fix)</h2>
+<h3>Deduplicated Findings Across Circulation Screens (Baseline)</h3>
+<table>
+<thead>
+<tr>
+<th>Finding ID</th>
+<th>Tool(s)</th>
+<th>Screen(s)</th>
+<th>Element / Selector</th>
+<th>Severity / Impact</th>
+<th>User Impact</th>
+<th>Proposed / Applied Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A11Y-01</strong></td>
+<td>Lighthouse + axe-core (<code>color-contrast</code>)</td>
+<td><code>catalogue</code> (<code>/</code>), <code>book_detail</code> (<code>/books/1</code>), <code>my_loans</code> (<code>/loans</code>), <code>login</code> (<code>/login</code>)</td>
+<td><code>.text-slate-400</code> on <code>#ffffff</code> (<code>BookCard</code>, <code>BookDetailPage</code>, <code>MyLoansPage</code>); <code>code</code> in <code>LoginPage</code></td>
+<td><strong>Serious</strong> (<code>2.56:1</code> &lt; <code>4.5:1</code>)</td>
+<td>Low-vision users cannot reliably read publication years, ISBNs, page counts, or renewal counts.</td>
+<td>Replace <code>text-slate-400</code> with <code>text-slate-600</code> (<code>#475569</code>, <code>7.59:1</code> contrast). <strong>Fixed in <code>BookCard.tsx</code> (<code>catalogue</code> screen)</strong>.</td>
+</tr>
+<tr>
+<td><strong>A11Y-02</strong></td>
+<td>Lighthouse + axe-core (<code>heading-order</code>)</td>
+<td><code>catalogue</code> (<code>/</code>)</td>
+<td><code>a[href$=&quot;books/1&quot;] h3</code> directly under <code>&lt;h1&gt;</code></td>
+<td><strong>Moderate</strong></td>
+<td>Screen-reader users navigating by headings encounter a skipped <code>&lt;h2&gt;</code> level, breaking document outline.</td>
+<td>Change card title from <code>&lt;h3&gt;</code> to <code>&lt;h2&gt;</code> in <code>frontend/src/components/BookCard.tsx</code>. <strong>Fixed</strong>.</td>
+</tr>
+<tr>
+<td><strong>A11Y-03</strong></td>
+<td>Lighthouse SEO (<code>robots-txt</code>)</td>
+<td>All SPA routes</td>
+<td><code>/robots.txt</code></td>
+<td>Minor (SEO)</td>
+<td>Missing <code>robots.txt</code> causes SPA fallback to return <code>index.html</code> (<code>200 text/html</code>), failing crawler validation.</td>
+<td>Add <code>frontend/public/robots.txt</code> (<code>User-agent: *\nAllow: /</code>) — logged as low-priority backlog item.</td>
+</tr>
+</tbody>
+</table>
+<h3>Before vs. After Comparison (Fixed Screen: <code>CataloguePage</code> / <code>BookCard.tsx</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Metric</th>
+<th style="text-align:right">Before Fix</th>
+<th style="text-align:right">After Fix (<code>BookCard.tsx</code>)</th>
+<th style="text-align:right">Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>/</code> (<code>catalogue</code>)</strong></td>
+<td><strong>axe-core violations</strong></td>
+<td style="text-align:right"><code>2</code> (<code>color-contrast</code>, <code>heading-order</code>)</td>
+<td style="text-align:right"><strong><code>0</code></strong></td>
+<td style="text-align:right"><strong><code>-2</code> (100% resolved)</strong></td>
+</tr>
+<tr>
+<td><strong><code>/</code> (<code>catalogue</code>)</strong></td>
+<td><strong>Lighthouse Accessibility</strong></td>
+<td style="text-align:right"><code>92</code></td>
+<td style="text-align:right"><strong><code>100</code></strong></td>
+<td style="text-align:right"><strong><code>+8</code> pts</strong></td>
+</tr>
+<tr>
+<td><strong><code>/</code> (<code>catalogue</code>)</strong></td>
+<td><strong>Lighthouse Best Practices / SEO</strong></td>
+<td style="text-align:right"><code>100 / 91</code></td>
+<td style="text-align:right"><code>100 / 91</code></td>
+<td style="text-align:right">Unchanged</td>
+</tr>
+<tr>
+<td><code>/books/1</code> (<code>book_detail</code>)</td>
+<td>axe / LH Accessibility</td>
+<td style="text-align:right"><code>1</code> / <code>93</code></td>
+<td style="text-align:right"><code>1</code> / <code>93</code></td>
+<td style="text-align:right">Untouched (scoped fix to 1 screen)</td>
+</tr>
+<tr>
+<td><code>/loans</code> (<code>my_loans</code>)</td>
+<td>axe / LH Accessibility</td>
+<td style="text-align:right"><code>1</code> / <code>93</code></td>
+<td style="text-align:right"><code>1</code> / <code>93</code></td>
+<td style="text-align:right">Untouched (logged in defect log)</td>
+</tr>
+<tr>
+<td><code>/login</code> (<code>login</code>)</td>
+<td>axe / LH Accessibility</td>
+<td style="text-align:right"><code>1</code> / <code>93</code></td>
+<td style="text-align:right"><code>1</code> / <code>93</code></td>
+<td style="text-align:right">Untouched (logged in defect log)</td>
+</tr>
+</tbody>
+</table>
+
+</section><section class="section">
+<h1>8. Defensive Security Assessment</h1>
+<h2>8.1 Attack Surface &amp; Routes in Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Route / Component</th>
+<th>Data Handled</th>
+<th>Auth / Role Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>UI Routes</strong></td>
+<td><code>/login</code>, <code>/register</code>, <code>/</code>, <code>/books/:id</code></td>
+<td>Credentials, JWT (<code>localStorage</code>), book catalogue</td>
+<td>Public (borrow button gated on auth)</td>
+</tr>
+<tr>
+<td><strong>UI Protected</strong></td>
+<td><code>/loans</code>, <code>/reservations</code>, <code>/account</code></td>
+<td>Own loans, renewals, returns, member profile</td>
+<td><code>ProtectedRoute</code> + JWT Bearer</td>
+</tr>
+<tr>
+<td><strong>UI Staff</strong></td>
+<td><code>/staff/loans</code>, <code>/staff/fines</code>, <code>/staff/*</code></td>
+<td>All members' loans, returns, fines, catalogue</td>
+<td><code>StaffRoute</code> (<code>librarian</code> / <code>admin</code>)</td>
+</tr>
+<tr>
+<td><strong>API Auth</strong></td>
+<td><code>POST /api/v1/auth/login</code>, <code>/register</code>, <code>GET /me</code></td>
+<td>Email, Argon2 password hash, HS256 JWT</td>
+<td>Public (<code>login</code>/<code>register</code>), Bearer (<code>/me</code>)</td>
+</tr>
+<tr>
+<td><strong>API Circulation</strong></td>
+<td><code>GET/POST /api/v1/loans</code>, <code>GET /loans/{id}</code>, <code>POST /loans/{id}/return</code>, <code>/renew</code>, <code>/overdue/refresh</code></td>
+<td><code>Loan</code>, <code>BookCopy</code>, <code>Fine</code>, <code>Reservation</code></td>
+<td>Bearer (<code>CurrentMember</code> scoped; <code>StaffMember</code> for cross-member / <code>/overdue/refresh</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8.2 Automated Role-Based Access Matrix (<code>tests/team/e2e/circulation.spec.ts</code>)</h2>
+<p>Executed via Playwright (<code>reports/team/security_access_matrix_results.json</code>): <strong>7 / 7 access decisions verified</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Check ID</th>
+<th>Role</th>
+<th>Action</th>
+<th>Expected Result</th>
+<th>Observed Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SEC-RBAC-01</strong></td>
+<td><code>member</code></td>
+<td>Borrow available copy for self on <code>/books/1</code></td>
+<td>Allowed (<code>201</code> + confirmation)</td>
+<td>Allowed (<code>Préstamo creado.</code> shown)</td>
+<td><code>security_access_matrix_results.json</code></td>
+</tr>
+<tr>
+<td><strong>SEC-RBAC-02</strong></td>
+<td><code>member</code></td>
+<td>Navigate directly to <code>/staff/loans</code></td>
+<td>Denied (redirected out)</td>
+<td>Redirected to <code>http://127.0.0.1:5173/</code></td>
+<td><code>StaffRoute</code> + Playwright</td>
+</tr>
+<tr>
+<td><strong>SEC-RBAC-03</strong></td>
+<td><code>member</code></td>
+<td><code>POST /api/v1/loans/{other_id}/return</code> (IDOR)</td>
+<td>Denied (<code>403 Forbidden</code>)</td>
+<td><code>HTTP 403</code></td>
+<td><code>app/api/v1/routers/loans.py:79-80</code></td>
+</tr>
+<tr>
+<td><strong>SEC-RBAC-04</strong></td>
+<td><code>member</code></td>
+<td><code>POST /api/v1/loans/overdue/refresh</code></td>
+<td>Denied (<code>403 Forbidden</code>)</td>
+<td><code>HTTP 403</code></td>
+<td><code>StaffMember</code> dependency (<code>deps.py:62</code>)</td>
+</tr>
+<tr>
+<td><strong>SEC-RBAC-05</strong></td>
+<td><code>librarian</code></td>
+<td>Access <code>/staff/loans</code> and return another member's loan</td>
+<td>Allowed (<code>200</code> + confirmation)</td>
+<td>Returned loan on <code>/staff/loans</code></td>
+<td><code>security_access_matrix_results.json</code></td>
+</tr>
+<tr>
+<td><strong>SEC-RBAC-06</strong></td>
+<td><code>public</code></td>
+<td><code>POST /api/v1/auth/register</code> with <code>role: &quot;admin&quot;</code></td>
+<td>Mass-assignment blocked (<code>member</code>)</td>
+<td>Created with <code>role: &quot;member&quot;</code></td>
+<td><code>AuthService.register</code> (<code>forced_role=MEMBER</code>)</td>
+</tr>
+<tr>
+<td><strong>SEC-RBAC-07</strong></td>
+<td><code>librarian</code></td>
+<td><code>POST /api/v1/fines/999999/waive</code> (admin-only)</td>
+<td>Denied (<code>403 Forbidden</code>)</td>
+<td><code>HTTP 403</code></td>
+<td><code>AdminMember</code> dependency (<code>deps.py:63</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8.3 OWASP ZAP Passive Scan &amp; Source-Corroborated Security Controls</h2>
+<p>Playwright executed all 11 browser workflow tests through <strong>OWASP ZAP 2.17.0</strong> (<code>ghcr.io/zaproxy/zaproxy:stable</code>) in passive proxy mode (<code>127.0.0.1:8090</code>), exporting <code>reports/team/zap_passive_alerts.json</code> (<code>87</code> alert instances) and <code>reports/team/zap_passive_report.html</code>.</p>
+<h3>Passive Findings Summary</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Alert (CWE)</th>
+<th style="text-align:right">Occurrences</th>
+<th>Sample URL</th>
+<th>Corroboration &amp; Recommended Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Medium</strong></td>
+<td>Cross-Domain Misconfiguration (<code>CWE-264</code>)</td>
+<td style="text-align:right">2</td>
+<td><code>/api/v1/auth/login</code></td>
+<td><code>app/core/config.py:25</code> sets <code>cors_origins = [&quot;*&quot;]</code> and <code>app/main.py:55-61</code> attaches <code>CORSMiddleware(allow_origins=settings.cors_origins)</code>. Replace <code>&quot;*&quot;</code> with explicit origin allowlist in <code>.env</code>/production. (<strong>DEF-06</strong>)</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>Content Security Policy Header Not Set (<code>CWE-693</code>)</td>
+<td style="text-align:right">3</td>
+<td><code>http://127.0.0.1:5173/login</code></td>
+<td>Neither Vite dev server nor FastAPI <code>RequestContextMiddleware</code> (<code>app/core/middleware.py</code>) emits <code>Content-Security-Policy</code>. Add strict CSP headers via reverse proxy / FastAPI security middleware. (<strong>DEF-07</strong>)</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>Missing Anti-clickjacking Header (<code>CWE-1021</code>)</td>
+<td style="text-align:right">3</td>
+<td><code>http://127.0.0.1:5173/login</code></td>
+<td><code>X-Frame-Options: DENY</code> / CSP <code>frame-ancestors 'none'</code> not emitted on responses. Add <code>X-Frame-Options: DENY</code>. (<strong>DEF-07</strong>)</td>
+</tr>
+<tr>
+<td><strong>Low</strong></td>
+<td>X-Content-Type-Options Header Missing (<code>CWE-693</code>)</td>
+<td style="text-align:right">61</td>
+<td>Static &amp; API responses</td>
+<td>Missing <code>X-Content-Type-Options: nosniff</code> in middleware/reverse proxy. Add <code>nosniff</code> header. (<strong>DEF-07</strong>)</td>
+</tr>
+<tr>
+<td><strong>Low</strong></td>
+<td>Timestamp Disclosure - Unix (<code>CWE-497</code>)</td>
+<td style="text-align:right">1</td>
+<td>Vite dev bundle</td>
+<td>Dev-only bundled timestamp in Vite dev server; negligible in production build.</td>
+</tr>
+<tr>
+<td><strong>Info</strong></td>
+<td>Sensitive Information in URL (<code>CWE-598</code>) / Comments (<code>CWE-615</code>)</td>
+<td style="text-align:right">1 / 10</td>
+<td><code>/?token=...</code>, <code>/@react-refresh</code></td>
+<td>Vite HMR dev-server WebSocket token (<code>?token=...</code>), not application auth JWT.</td>
+</tr>
+</tbody>
+</table>
+<h3>Verified Security Controls (Source Review)</h3>
+<ol>
+<li><strong>Session &amp; Token Storage Control (<code>frontend/src/api/client.ts:4,27-37</code> &amp; <code>app/api/deps.py:27-44</code>)</strong>:
+<ul>
+<li>The application is a stateless JWT Bearer API (no session cookies used, so CSRF cookies are not exposed). However, storing JWTs in <code>localStorage</code> (<code>TOKEN_KEY = 'library-manager.token'</code>) means any XSS flaw could exfiltrate tokens (elevating the importance of adding CSP <code>DEF-07</code>).</li>
+<li>On the server side (<code>app/api/deps.py:41-43</code>), <code>get_current_member</code> queries PostgreSQL on every request and rejects deactivated users immediately (<code>not member.is_active</code>), mitigating the stateless JWT revocation gap.</li>
+<li>Passwords use Argon2 (<code>pwdlib.PasswordHash.recommended()</code> in <code>app/core/security.py:12</code>).</li>
+<li>Production startup validator (<code>app/core/config.py:64-73</code>) blocks startup if <code>ENVIRONMENT=production</code> with default <code>SECRET_KEY</code>.</li>
+</ul>
+</li>
+<li><strong>Authorization &amp; Mass-Assignment Controls (<code>app/api/deps.py:50-67</code>, <code>app/services/auth_service.py:22-24</code>)</strong>:
+<ul>
+<li>Centralized FastAPI role dependencies (<code>CurrentMember</code>, <code>StaffMember</code>, <code>AdminMember</code>) + explicit ownership checks in <code>loans.py</code> (<code>lines 25, 70, 79, 89</code>) prevent IDOR across <code>member</code> accounts, and <code>AuthService.register</code> forces <code>MemberRole.MEMBER</code>.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2>8.4 Open-Source Dependency Audit (<code>pip-audit</code> &amp; <code>npm audit</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Ecosystem</th>
+<th>Tool &amp; Scope</th>
+<th style="text-align:right">Packages Checked</th>
+<th>Findings</th>
+<th>Impact &amp; Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Python Backend</strong></td>
+<td><code>pip-audit -f json</code> (<code>reports/team/pip_audit.json</code>)</td>
+<td style="text-align:right"><strong>94</strong> packages (e.g., <code>fastapi 0.165.0</code>, <code>sqlalchemy 2.1.9</code>, <code>pyjwt 2.15.1</code>, <code>argon2-cffi 25.1.0</code>, <code>pydantic 2.14.4</code>)</td>
+<td><strong>0 known vulnerabilities</strong></td>
+<td>Verified clean baseline; run <code>pip-audit</code> regularly in CI to catch newly disclosed CVEs.</td>
+</tr>
+<tr>
+<td><strong>Frontend JS/TS</strong></td>
+<td><code>npm audit --json</code> (<code>reports/team/npm_audit.json</code>)</td>
+<td style="text-align:right"><strong>57</strong> frontend deps (<code>react</code>, <code>react-router-dom</code>, <code>@tanstack/react-query</code>, <code>vite 8.3.5</code>, <code>tailwindcss</code>) + dev/test tools</td>
+<td><strong>0 vulnerabilities</strong> (<code>critical: 0, high: 0, moderate: 0, low: 0</code>)</td>
+<td>Verified clean; keep <code>package-lock.json</code> pinned and run <code>npm audit</code> on dependency updates.</td>
+</tr>
+</tbody>
+</table>
+
+</section><section class="section">
+<h1>10. Mutation Testing &amp; CI Quality Gate</h1>
+<h2>10.1 Standard Mutation Testing (<code>mutmut 3.9.0</code> on <code>app/services/loan_service.py</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th style="text-align:right">Total Mutants</th>
+<th style="text-align:right">Killed</th>
+<th style="text-align:right">Survived</th>
+<th style="text-align:right">Mutation Score</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Baseline Unit Suite</strong> (<code>reports/team/mutmut_results_before.txt</code>)</td>
+<td style="text-align:right">235</td>
+<td style="text-align:right">122</td>
+<td style="text-align:right">113</td>
+<td style="text-align:right"><strong>51.91%</strong></td>
+<td>Unverified repository wiring, unasserted call arguments/messages, missing 1-day late boundary</td>
+</tr>
+<tr>
+<td><strong>Strengthened Unit Suite</strong> (<code>reports/team/mutmut_results.txt</code>)</td>
+<td style="text-align:right">235</td>
+<td style="text-align:right"><strong>229</strong></td>
+<td style="text-align:right"><strong>6</strong></td>
+<td style="text-align:right"><strong>97.45%</strong></td>
+<td><code>+107</code> mutants killed (<code>+45.54%</code>); <code>1</code> equivalent mutant + <code>5</code> minor spy arg gaps remain</td>
+</tr>
+</tbody>
+</table>
+<h3>Analysis of 18 Surviving Mutants (Before Strengthening) &amp; Resolution</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Mutant ID (<code>mutmut</code>)</th>
+<th>Mutation Diff</th>
+<th>Category</th>
+<th>Resolution / Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>_ensure_membership_active__mutmut_4</code></td>
+<td><code>getattr(member, &quot;is_active&quot;, False)</code> -&gt; <code>None</code></td>
+<td><strong>Equivalent</strong></td>
+<td><code>not False</code> and <code>not None</code> evaluate identically in Python; survives in both runs as an equivalent mutant.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>_ensure_membership_active__mutmut_20</code></td>
+<td><code>getattr(member, &quot;membership_expires_at&quot;, None)</code> -&gt; omitted default</td>
+<td><strong>Equivalent</strong> (on ORM <code>Member</code>) / Missing attr test</td>
+<td>Killed by <code>test_d1_missing_attributes_defaults</code> using <code>SimpleNamespace(is_active=True)</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>return_loan__mutmut_19</code></td>
+<td><code>if late_days &gt; 0:</code> -&gt; <code>if late_days &gt; 1:</code></td>
+<td><strong>Missing Test</strong> (Boundary)</td>
+<td>Added <code>test_return_loan_one_day_late_boundary_creates_exact_fine</code> (<code>due_date = today - 1d</code>). <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>__init____mutmut_2</code></td>
+<td><code>self.loans = LoanRepository(session)</code> -&gt; <code>None</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Added <code>test_constructor_wires_all_repositories_with_session</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>__init____mutmut_3</code></td>
+<td><code>self.loans = LoanRepository(None)</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>svc.loans.session is fake_session</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>__init____mutmut_5</code></td>
+<td><code>self.copies = CopyRepository(None)</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>svc.copies.session is fake_session</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>list_loans__mutmut_1</code></td>
+<td><code>offset=offset</code> -&gt; <code>offset=None</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Replaced <code>.assert_awaited_once()</code> with <code>.assert_awaited_once_with(...)</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>list_loans__mutmut_6</code></td>
+<td><code>today=date.today()</code> -&gt; <code>today=None</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>today=date.today()</code> in <code>assert_awaited_once_with</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>borrow__mutmut_13</code></td>
+<td><code>has_overdue_for_member(member_id, today)</code> -&gt; omitted <code>today</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>has_overdue_for_member.assert_awaited_once_with(3, date.today())</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>borrow__mutmut_15</code></td>
+<td><code>HasOverdueLoansError(&quot;...&quot;)</code> -&gt; <code>&quot;XX...XX&quot;</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted exact domain error message string. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>borrow__mutmut_30</code></td>
+<td><code>get_pending_for_book(book_id, lock=True)</code> -&gt; <code>lock=False</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>get_pending_for_book.assert_awaited_once_with(5, lock=True)</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>borrow__mutmut_46</code></td>
+<td><code>Loan(..., member_id=member_id)</code> -&gt; <code>member_id=None</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>created.member_id == 1</code>, <code>created.loaned_by_id == 2</code>, <code>created.loan_date == date.today()</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>_register_fine__mutmut_12</code></td>
+<td><code>Fine(loan_id=loan.id, ...)</code> -&gt; <code>loan_id=None</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>fine.loan_id == 10</code> and <code>fine.reason == &quot;4 day(s) overdue&quot;</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>_register_fine__mutmut_14</code></td>
+<td><code>Fine(..., reason=f&quot;...&quot;)</code> -&gt; <code>reason=None</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted exact <code>fine.reason</code> string. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>renew_loan__mutmut_22</code></td>
+<td>Removed <code>status_code=409</code> on <code>BusinessRuleError</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>exc_info.value.status_code == 409</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>refresh_overdue__mutmut_3</code></td>
+<td><code>get_overdue_active(today)</code> -&gt; <code>get_overdue_active(None)</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>get_overdue_active.assert_awaited_once_with(date.today())</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>_release_expired_holds__mutmut_2</code></td>
+<td><code>get_expired_pending(today)</code> -&gt; <code>get_expired_pending(None)</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>get_expired_pending.assert_awaited_once_with(date.today())</code>. <strong>KILLED</strong>.</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>_hold_copy_for_next_reservation__mutmut_2</code></td>
+<td><code>get_pending_for_book(loan.copy.book_id)</code> -&gt; <code>(None)</code></td>
+<td><strong>Weak Assertion</strong></td>
+<td>Asserted <code>get_pending_for_book.assert_awaited_once_with(5)</code>. <strong>KILLED</strong>.</td>
+</tr>
+</tbody>
+</table>
+<p><em>(The remaining 5 surviving mutants in the final run are non-critical argument-forwarding spies in <code>return_loan</code> / <code>renew_loan</code> where the mock returned a preconfigured object; end-to-end API tests against PostgreSQL also verify those exact queries.)</em></p>
+<hr />
+<h2>10.2 Custom Business-Rule Mutation Operators (<code>scripts/team/custom_mutator.py</code>)</h2>
+<p>We authored <strong>6 custom semantic mutation operators</strong> targeting Circulation rules <code>BR-01..BR-04</code> (<code>reports/team/custom_mutation_results.json</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Operator ID</th>
+<th>Linked Rule</th>
+<th>Semantic Mutation</th>
+<th style="text-align:center">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>OP-BR1-A</code></strong></td>
+<td>BR-01</td>
+<td><code>active_loans &gt;= settings.max_active_loans</code> -&gt; <code>&gt;</code> (allows 6th active loan)</td>
+<td style="text-align:center"><strong>KILLED</strong></td>
+</tr>
+<tr>
+<td><strong><code>OP-BR1-B</code></strong></td>
+<td>BR-01</td>
+<td><code>loan.renewals &gt;= MAX_RENEWALS</code> -&gt; <code>&gt;</code> (allows 3rd renewal)</td>
+<td style="text-align:center"><strong>KILLED</strong></td>
+</tr>
+<tr>
+<td><strong><code>OP-BR2-A</code></strong></td>
+<td>BR-02</td>
+<td><code>expires_at &lt; today</code> -&gt; <code>expires_at &lt;= today</code> (rejects on exact expiry day)</td>
+<td style="text-align:center"><strong>KILLED</strong></td>
+</tr>
+<tr>
+<td><strong><code>OP-BR3-A</code></strong></td>
+<td>BR-03</td>
+<td><code>loan.status == RETURNED or loan.returned_at is not None</code> -&gt; <code>and</code></td>
+<td style="text-align:center"><strong>KILLED</strong></td>
+</tr>
+<tr>
+<td><strong><code>OP-BR4-A</code></strong></td>
+<td>BR-04</td>
+<td><code>queue[0].member_id != member_id</code> -&gt; <code>==</code> (inverts FIFO priority)</td>
+<td style="text-align:center"><strong>KILLED</strong></td>
+</tr>
+<tr>
+<td><strong><code>OP-BR4-B</code></strong></td>
+<td>BR-04</td>
+<td><code>late_days &gt; 0</code> -&gt; <code>late_days &gt; 1</code> (introduces unauthorized 1-day grace)</td>
+<td style="text-align:center"><strong>KILLED</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Custom Mutation Score</strong>: <strong><code>6 / 6 (100.0%)</code></strong>.</p>
+<hr />
+<h2>10.3 GitHub Actions CI Quality Gate (<code>.github/workflows/ci.yml</code>)</h2>
+<p>Every pull request and push to <code>master</code> executes 4 strict jobs with <strong>zero escape hatches</strong> (no <code>continue-on-error</code>, no <code>|| true</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Configured Threshold</th>
+<th>Justification from Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lint &amp; Type Check</strong></td>
+<td><code>0</code> <code>ruff</code> errors, <code>0</code> <code>mypy</code> errors</td>
+<td>Keeps static typing and style debt zero across <code>app/</code>, <code>tests/</code>, <code>scripts/</code>.</td>
+</tr>
+<tr>
+<td><strong>Critical Business Logic Coverage</strong></td>
+<td><code>100%</code> stmt + branch (<code>loan_service.py</code>, <code>fine_service.py</code>, <code>reservation_service.py</code>)</td>
+<td>Empirical baseline achieved <code>100%</code> (<code>215</code> stmts, <code>70</code> branches); prevents untested rule paths.</td>
+</tr>
+<tr>
+<td><strong>Overall App Coverage</strong></td>
+<td><code>&gt;= 65%</code> (<code>--cov-branch</code>)</td>
+<td>Team suite covers <code>68%</code> of <code>app/</code> (<code>100%</code> of circulation); catches regressions without falsely failing on out-of-scope catalogue CRUD.</td>
+</tr>
+<tr>
+<td><strong>Mutation Quality Gate</strong></td>
+<td><code>mutmut &gt;= 90.0%</code> AND custom operators <code>100%</code></td>
+<td>Empirical score is <code>97.45%</code> (<code>229/235</code>); <code>90%</code> leaves room only for proven equivalent mutants while blocking weak assertions.</td>
+</tr>
+<tr>
+<td><strong>SonarQube Quality Gate</strong></td>
+<td><code>status == OK</code>, <code>bugs == 0</code>, <code>vulnerabilities == 0</code>, <code>duplication &lt;= 3%</code>, <code>LoanService branch_coverage == 100%</code></td>
+<td>Matches baseline (<code>0</code> bugs, <code>0</code> vulns, <code>0.0%</code> duplication, <code>100%</code> <code>LoanService</code> branch coverage).</td>
+</tr>
+<tr>
+<td><strong>Frontend &amp; E2E Gate</strong></td>
+<td><code>oxlint</code> <code>0</code> errors, Vite build passes, <code>11/11</code> Playwright E2E pass</td>
+<td>Prevents broken UI builds or workflow regressions from merging.</td>
+</tr>
+</tbody>
+</table>
+<h3>Pull Request Gate Evidence (<code>https://github.com/Adnan3974/SQE-Project</code>)</h3>
+<ol>
+<li><strong>Documented Fix PR (<code>#8</code>, <code>fix/def-01-loan-id-validation</code> — Merged into <code>master</code>)</strong>:
+<ul>
+<li><strong>URL</strong>: <code>https://github.com/Adnan3974/SQE-Project/pull/8</code> (Resolves Issue <code>#1</code> / <code>DEF-01</code>).</li>
+<li><strong>Fails Before Fix</strong> (Commit <code>9f4fadd</code> by Adnan Ali): Added strict <code>422</code> assertions for <code>book_id &lt;= 0</code> and <code>loan_id &lt;= 0</code>. GitHub Actions run <strong><code>46266873856</code></strong> (<code>https://github.com/Adnan3974/SQE-Project/actions/runs/46266873856</code>) <strong>FAILED</strong> in <code>Lint, Type-check, Coverage &amp; Mutation Gate</code> (<code>Run full team Unit, API &amp; Recovery suite</code>), blocking SonarQube and merge.</li>
+<li><strong>Passes After Fix</strong> (Commit <code>1615918</code> by Emaan Hassan): Added <code>Field(gt=0)</code> in <code>app/schemas/loan.py</code> and <code>Path(gt=0)</code> in <code>app/api/v1/routers/loans.py</code>. GitHub Actions run <strong><code>46267133803</code></strong> (<code>https://github.com/Adnan3974/SQE-Project/actions/runs/46267133803</code>) <strong>PASSED</strong> all gates (<code>Lint/Type/100%-Branch/Mutation</code>, <code>Frontend/Playwright E2E</code>, and <code>SonarQube Quality Gate</code>) and PR <code>#8</code> was merged (<code>59b46cb</code>).</li>
+</ul>
+</li>
+<li><strong>Blocked PR (<code>#9</code>, <code>feat/grace-period-blocked-pr</code> — Open &amp; Blocked)</strong>:
+<ul>
+<li><strong>URL</strong>: <code>https://github.com/Adnan3974/SQE-Project/pull/9</code> (Commit <code>2f5dd4f</code> by Adnan Ali).</li>
+<li><strong>Pipeline Block</strong>: Introduces an unverified 1-day grace period (<code>late_days &gt; 1</code>) and an uncovered branch (<code>late_days &gt; 365</code>) in <code>LoanService.return_loan</code>. GitHub Actions run <strong><code>46267497267</code></strong> (<code>https://github.com/Adnan3974/SQE-Project/actions/runs/46267497267</code>) <strong>FAILED</strong> and blocked merge/deployment at <code>Enforce 100% statement &amp; branch coverage on circulation business logic</code>.</li>
+</ul>
+</li>
+</ol>
+
+</section><section class="section">
+<h1>9. Performance Load Testing &amp; Failure-Recovery Assessment</h1>
+<h2>9.1 Operation Under Test &amp; Pre-Test SLA Targets</h2>
+<ul>
+<li><strong>Selected Operation</strong>: <code>GET /api/v1/loans?page=1&amp;size=20</code> (authenticated list-loans read used by <code>MyLoansPage</code> and <code>StaffLoansPage</code> after every Borrow, Renew, and Return action).</li>
+<li><strong>Pre-Test Limits (Justified)</strong>:
+<ul>
+<li><strong>Response Time (<code>p95</code>)</strong>: <code>&lt;= 500 ms</code> — Library circulation UI screens poll <code>/api/v1/loans</code> after every borrow/return mutation; interactive responsiveness requires 95% of requests to complete within half a second under concurrent desk/patron traffic.</li>
+<li><strong>Unexpected Failure Rate</strong>: <code>&lt; 1.0%</code> (<code>http_req_failed rate &lt; 0.01</code>) — Read operations against PostgreSQL should not experience connection timeouts, 5xx errors, or auth failures under steady load.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>9.2 Test Environment (<code>reports/team/perf_env.txt</code>)</h2>
+<ul>
+<li><strong>CPU</strong>: Intel Core i5-6200U @ 2.30 GHz (4 logical CPUs)</li>
+<li><strong>Memory</strong>: 7.5 GiB RAM (4.0 GiB Swap)</li>
+<li><strong>OS / Runtime</strong>: Ubuntu 24.04 (<code>Linux 7.0.0-44-generic x86_64</code>), Python 3.12.7, FastAPI + Uvicorn (<code>http://127.0.0.1:8001</code>), PostgreSQL 16 (<code>postgres:16-alpine</code> on localhost:5432), Grafana k6 (<code>grafana/k6:latest</code>)</li>
+<li><strong>Starting Data</strong>: Identical freshly migrated and seeded database (<code>alembic upgrade head &amp;&amp; python -m scripts.seed</code>) across all 4 runs.</li>
+</ul>
+<hr />
+<h2>9.3 Grafana k6 OSS Load Test Results (<code>tests/team/perf/k6_circulation.js</code>)</h2>
+<p>Each configuration (<code>1 VU</code> and <code>5 VUs</code>) ran <strong>twice</strong> for <strong>65 seconds</strong> at full target concurrency (<code>&gt;= 60s</code> steady-state measurement window):</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th style="text-align:right">VUs</th>
+<th style="text-align:right">Duration</th>
+<th style="text-align:right">Total Requests</th>
+<th style="text-align:right">Throughput (RPS)</th>
+<th style="text-align:right">Avg (ms)</th>
+<th style="text-align:right">Median (ms)</th>
+<th style="text-align:right"><strong>p95 (ms)</strong></th>
+<th style="text-align:right">Max (ms)</th>
+<th style="text-align:right">Unexpected Failures (%)</th>
+<th style="text-align:center">Target Met?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 VU — Run 1</strong></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">65s</td>
+<td style="text-align:right">516</td>
+<td style="text-align:right">7.86 req/s</td>
+<td style="text-align:right">26.09</td>
+<td style="text-align:right">22.21</td>
+<td style="text-align:right"><strong>51.20</strong></td>
+<td style="text-align:right">569.09</td>
+<td style="text-align:right"><strong>0.00%</strong> (<code>0/516</code>)</td>
+<td style="text-align:center"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td><strong>1 VU — Run 2</strong></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">65s</td>
+<td style="text-align:right">537</td>
+<td style="text-align:right">8.18 req/s</td>
+<td style="text-align:right">21.29</td>
+<td style="text-align:right">18.01</td>
+<td style="text-align:right"><strong>45.77</strong></td>
+<td style="text-align:right">580.40</td>
+<td style="text-align:right"><strong>0.00%</strong> (<code>0/537</code>)</td>
+<td style="text-align:center"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td><strong>5 VUs — Run 1</strong></td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">65s</td>
+<td style="text-align:right">2,550</td>
+<td style="text-align:right">39.07 req/s</td>
+<td style="text-align:right">26.59</td>
+<td style="text-align:right">16.30</td>
+<td style="text-align:right"><strong>86.52</strong></td>
+<td style="text-align:right">252.10</td>
+<td style="text-align:right"><strong>0.00%</strong> (<code>0/2550</code>)</td>
+<td style="text-align:center"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td><strong>5 VUs — Run 2</strong></td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">65s</td>
+<td style="text-align:right">2,607</td>
+<td style="text-align:right">39.78 req/s</td>
+<td style="text-align:right">23.92</td>
+<td style="text-align:right">16.02</td>
+<td style="text-align:right"><strong>67.67</strong></td>
+<td style="text-align:right">414.09</td>
+<td style="text-align:right"><strong>0.00%</strong> (<code>0/2607</code>)</td>
+<td style="text-align:center"><strong>PASS</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Interpretation Against Targets</h3>
+<ul>
+<li><strong>Latency</strong>: Observed <code>p95</code> was <code>45.77–51.20 ms</code> at 1 VU and <code>67.67–86.52 ms</code> at 5 VUs — <strong>5.8× to 10.9× faster</strong> than the <code>500 ms</code> SLA limit. Increasing concurrency 5× scaled throughput cleanly from <code>~8.0 RPS</code> to <code>~39.4 RPS</code> (near-linear 4.9× scaling) with only a modest <code>+26 ms</code> <code>p95</code> increase.</li>
+<li><strong>Reliability</strong>: <code>0</code> failed requests out of <code>6,210</code> total HTTP requests (<code>0.00%</code> &lt; <code>1.0%</code> SLA limit), and <code>100.00%</code> of k6 response checks passed across all 4 runs.</li>
+</ul>
+<hr />
+<h2>9.4 Controlled Failure-and-Recovery Test (<code>tests/team/recovery/test_circulation_recovery.py</code>)</h2>
+<ul>
+<li><strong>Scenario</strong>: Member with an active <code>PENDING</code> reservation initiates state-changing <code>POST /api/v1/loans</code> (<code>book_id=1</code>).</li>
+<li><strong>Fault Injection</strong>: Monkeypatched <code>AsyncSession.commit</code> to raise <code>sqlalchemy.exc.OperationalError(&quot;simulated DB outage&quot;)</code> right before transaction commit completes.</li>
+<li><strong>Observed Post-Failure Persisted State</strong>:
+<ul>
+<li><code>Loan</code> table count: <strong><code>0</code></strong> (no orphan/partial loan persisted).</li>
+<li><code>BookCopy</code> (<code>AVAILABLE</code>) count: <strong><code>2</code></strong> (copy status did not remain stuck as <code>ON_LOAN</code>).</li>
+<li><code>Reservation</code> status: <strong><code>PENDING</code></strong> (not prematurely marked <code>FULFILLED</code>).</li>
+</ul>
+</li>
+<li><strong>Recovery &amp; Retry</strong>: Restored <code>AsyncSession.commit</code>, retried <code>POST /api/v1/loans</code> (<code>HTTP 201 Created</code>).</li>
+<li><strong>Observed Post-Recovery Persisted State</strong>:
+<ul>
+<li><code>Loan</code> table count: <strong><code>1</code></strong> (zero duplicate loans).</li>
+<li><code>BookCopy</code> (<code>AVAILABLE</code>) count: <strong><code>1</code></strong> (<code>1</code> copy transitioned cleanly to <code>ON_LOAN</code>).</li>
+<li><code>Reservation</code> status: <strong><code>FULFILLED</code></strong>.</li>
+</ul>
+</li>
+</ul>
+
+</section><section class="section">
+<h1>11. Defect Management, Root Cause Analysis, Progress Monitoring &amp; Completion Report</h1>
+<h2>11.1 Defect Log (Logged as GitHub Issues on <code>Adnan3974/SQE-Project</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Defect ID</th>
+<th>GitHub Issue</th>
+<th>Category</th>
+<th>Severity</th>
+<th>Priority</th>
+<th>Status</th>
+<th>Triage Decision</th>
+<th>Linked Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DEF-01</strong></td>
+<td><code>#1</code></td>
+<td>API Validation</td>
+<td><strong>Major</strong></td>
+<td>High</td>
+<td>Fixed via PR #1</td>
+<td>Accepted &amp; Fixed</td>
+<td>PR-03</td>
+</tr>
+<tr>
+<td><strong>DEF-02</strong></td>
+<td><code>#2</code></td>
+<td>API Validation / Perf</td>
+<td><strong>Major</strong></td>
+<td>Medium</td>
+<td>Open</td>
+<td>Accepted (Next Sprint)</td>
+<td>PR-03, PR-07</td>
+</tr>
+<tr>
+<td><strong>DEF-03</strong></td>
+<td><code>#3</code></td>
+<td>Auditability / Smell</td>
+<td><strong>Minor</strong></td>
+<td>Medium</td>
+<td>Open</td>
+<td>Accepted (Next Sprint)</td>
+<td>PR-02</td>
+</tr>
+<tr>
+<td><strong>DEF-04</strong></td>
+<td><code>#4</code></td>
+<td>Accessibility (WCAG)</td>
+<td><strong>Major</strong></td>
+<td>High</td>
+<td>Fixed (<code>BookCard.tsx</code>); open on 3 pages</td>
+<td>Fixed (Primary Screen) / Accepted</td>
+<td>PR-08</td>
+</tr>
+<tr>
+<td><strong>DEF-05</strong></td>
+<td><code>#5</code></td>
+<td>Security (CORS)</td>
+<td><strong>Major</strong></td>
+<td>Medium</td>
+<td>Open</td>
+<td>Accepted (Config Fix in Prod)</td>
+<td>PR-05</td>
+</tr>
+<tr>
+<td><strong>DEF-06</strong></td>
+<td><code>#6</code></td>
+<td>Security Headers</td>
+<td><strong>Minor</strong></td>
+<td>Medium</td>
+<td>Open</td>
+<td>Accepted (Proxy/Middleware)</td>
+<td>PR-05</td>
+</tr>
+<tr>
+<td><strong>DEF-07</strong></td>
+<td><code>#7</code></td>
+<td>API Idempotency / Logic</td>
+<td><strong>Minor</strong></td>
+<td>Low</td>
+<td>Open</td>
+<td>Deferred</td>
+<td>PR-06</td>
+</tr>
+</tbody>
+</table>
+<h3>Pareto Analysis by Defect Category (<code>7</code> Defects Total)</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th style="text-align:right">Count</th>
+<th style="text-align:right">Share (%)</th>
+<th style="text-align:right">Cumulative (%)</th>
+<th>Defects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>API Validation &amp; Logic</strong></td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">42.9%</td>
+<td style="text-align:right">42.9%</td>
+<td>DEF-01, DEF-02, DEF-07</td>
+</tr>
+<tr>
+<td><strong>Security Misconfiguration / Headers</strong></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">28.6%</td>
+<td style="text-align:right">71.4%</td>
+<td>DEF-05, DEF-06</td>
+</tr>
+<tr>
+<td><strong>Accessibility / Usability</strong></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">14.3%</td>
+<td style="text-align:right">85.7%</td>
+<td>DEF-04</td>
+</tr>
+<tr>
+<td><strong>Maintainability / Auditability</strong></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">14.3%</td>
+<td style="text-align:right">100.0%</td>
+<td>DEF-03</td>
+</tr>
+</tbody>
+</table>
+<p><em>Observation</em>: <strong>71.4% (<code>5/7</code>)</strong> of all defects stem from API input/contract validation gaps and HTTP security header/CORS defaults — validating our risk-based focus on OpenAPI BVA and OWASP ZAP passive scanning.</p>
+<hr />
+<h2>11.2 Root Cause Analysis (2 Major Defects — 5 Whys + Fishbone)</h2>
+<h3>Major Defect #1: <code>DEF-01</code> — Non-positive IDs (<code>&lt;= 0</code>) accepted by <code>LoanCreate</code> and <code>/loans/{loan_id}</code> (Adnan Ali)</h3>
+<ul>
+<li><strong>5 Whys</strong>:
+<ol>
+<li><em>Why did <code>POST /api/v1/loans</code> return <code>404 Not Found</code> instead of <code>422</code> for <code>book_id = 0</code> or <code>-1</code>?</em> Because Pydantic accepted <code>0</code> and <code>-1</code> as valid <code>int</code> values and passed them into <code>LoanService.borrow()</code>, which queried PostgreSQL and found no matching row.</li>
+<li><em>Why did Pydantic accept <code>&lt;= 0</code>?</em> Because <code>app/schemas/loan.py</code> declared <code>book_id: int</code> and <code>member_id: int | None</code> without <code>Field(gt=0)</code>, and <code>loans.py</code> declared <code>loan_id: int</code> without <code>Path(gt=0)</code>.</li>
+<li><em>Why were lower bounds omitted on ID fields?</em> Because FastAPI auto-generates OpenAPI from Python type hints, and developers assumed database primary keys were sufficient guards against invalid IDs.</li>
+<li><em>Why wasn't this caught before release?</em> Upstream tests only exercised positive valid IDs or missing high IDs (<code>999999</code>), never systematic <code>min - 1</code> (<code>0</code>, <code>-1</code>) 3-point BVA from a constrained OpenAPI spec.</li>
+<li><em>Why was there no automated boundary check?</em> Because no contract-driven test data generator was enforced in CI prior to our OpenAPI EP/BVA pipeline.</li>
+</ol>
+</li>
+<li><strong>Corrective Action</strong>: Add <code>Field(gt=0)</code> on <code>LoanCreate.book_id</code> / <code>member_id</code> and <code>Path(gt=0)</code> on <code>loan_id</code> via <strong>PR #1</strong>, backed by strict <code>422</code> regression tests.</li>
+<li><strong>Preventive Action</strong>: Require explicit <code>gt=0</code> / <code>ge</code> / <code>le</code> constraints on all Pydantic request schemas and path/query params, and run OpenAPI EP/BVA generation in CI.</li>
+</ul>
+<h4>Fishbone (Ishikawa) Diagram — <code>DEF-01</code></h4>
+<div class="diagram-box">
+<div class="diagram-title">Fishbone (Ishikawa) Diagram — DEF-01: Non-positive IDs (&lt;= 0) Accepted</div>
+<svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;height:auto;font-family:sans-serif;font-size:11px;">
+  <defs><marker id="fa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/></marker></defs>
+  <line x1="40" y1="100" x2="510" y2="100" stroke="#0f172a" stroke-width="2.5" marker-end="url(#fa1)"/>
+  <rect x="515" y="75" width="190" height="50" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="610" y="96" text-anchor="middle" font-weight="bold" fill="#7f1d1d">DEF-01</text>
+  <text x="610" y="113" text-anchor="middle" fill="#7f1d1d">IDs &lt;= 0 return 404/200</text>
+  <line x1="140" y1="30" x2="200" y2="100" stroke="#475569" stroke-width="1.5"/>
+  <rect x="40" y="12" width="180" height="24" rx="4" fill="#eef2ff" stroke="#4f46e5"/><text x="130" y="28" text-anchor="middle">People: Assumed DB PK check suffices</text>
+  <line x1="340" y1="30" x2="400" y2="100" stroke="#475569" stroke-width="1.5"/>
+  <rect x="255" y="12" width="205" height="24" rx="4" fill="#eef2ff" stroke="#4f46e5"/><text x="357" y="28" text-anchor="middle">Process: No OpenAPI BVA in CI</text>
+  <line x1="140" y1="170" x2="200" y2="100" stroke="#475569" stroke-width="1.5"/>
+  <rect x="25" y="162" width="215" height="24" rx="4" fill="#eef2ff" stroke="#4f46e5"/><text x="132" y="178" text-anchor="middle">Code: Missing Field(gt=0) &amp; Path(gt=0)</text>
+  <line x1="340" y1="170" x2="400" y2="100" stroke="#475569" stroke-width="1.5"/>
+  <rect x="260" y="162" width="215" height="24" rx="4" fill="#eef2ff" stroke="#4f46e5"/><text x="367" y="178" text-anchor="middle">Tests: Upstream skipped &lt;=0 boundaries</text>
+</svg>
+</div>
+<hr />
+<h3>Major Defect #2: <code>DEF-04</code> — WCAG AA Color Contrast &amp; Skipped Heading Order (<code>BookCard.tsx</code> &amp; UI) (Emaan Hassan)</h3>
+<ul>
+<li><strong>5 Whys</strong>:
+<ol>
+<li><em>Why did Lighthouse and <code>@axe-core/playwright</code> fail accessibility checks on <code>/</code>, <code>/books/1</code>, <code>/loans</code>, and <code>/login</code>?</em> Because secondary metadata used Tailwind <code>text-slate-400</code> (<code>#94a3b8</code>) on white (<code>#ffffff</code>), yielding a <code>2.56:1</code> contrast ratio (&lt; <code>4.5:1</code>), and <code>BookCard</code> used <code>&lt;h3&gt;</code> directly under <code>&lt;h1&gt;</code>.</li>
+<li><em>Why was <code>text-slate-400</code> chosen for metadata?</em> For visual hierarchy/de-emphasis without verifying computed WCAG contrast ratios.</li>
+<li><em>Why did <code>BookCard</code> skip <code>&lt;h2&gt;</code>?</em> The reusable <code>BookCard</code> component was coded with <code>&lt;h3&gt;</code> assuming an intermediate <code>&lt;h2&gt;</code> section heading existed on every parent page.</li>
+<li><em>Why wasn't this caught during frontend build?</em> <code>oxlint</code> and <code>tsc</code> only check JS/TS syntax and types, not rendered contrast or DOM heading hierarchy.</li>
+<li><em>Why was there no automated UI accessibility gate?</em> No headless Lighthouse or <code>axe-core</code> scan was included in the upstream frontend CI workflow.</li>
+</ol>
+</li>
+<li><strong>Corrective Action</strong>: Updated <code>BookCard.tsx</code> (<code>text-slate-400</code> -&gt; <code>text-slate-600</code>, <code>&lt;h3&gt;</code> -&gt; <code>&lt;h2&gt;</code>), improving <code>/</code> Lighthouse Accessibility from <code>92</code> to <code>100</code> and <code>axe-core</code> violations from <code>2</code> to <code>0</code>. Remaining screens logged under GitHub Issue <code>#4</code>.</li>
+<li><strong>Preventive Action</strong>: Standardize a minimum <code>text-slate-600</code> token for readable light-mode text and add <code>@axe-core/playwright</code> assertions to E2E CI checks.</li>
+</ul>
+<h4>Fishbone (Ishikawa) Diagram — <code>DEF-04</code></h4>
+<div class="diagram-box">
+<div class="diagram-title">Fishbone (Ishikawa) Diagram — DEF-04: WCAG Contrast &amp; Skipped Heading Order</div>
+<svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;height:auto;font-family:sans-serif;font-size:11px;">
+  <defs><marker id="fa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/></marker></defs>
+  <line x1="40" y1="100" x2="510" y2="100" stroke="#0f172a" stroke-width="2.5" marker-end="url(#fa2)"/>
+  <rect x="515" y="75" width="190" height="50" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="610" y="96" text-anchor="middle" font-weight="bold" fill="#78350f">DEF-04</text>
+  <text x="610" y="113" text-anchor="middle" fill="#78350f">2.56:1 Contrast &amp; h1-&gt;h3 Skip</text>
+  <line x1="140" y1="30" x2="200" y2="100" stroke="#475569" stroke-width="1.5"/>
+  <rect x="35" y="12" width="195" height="24" rx="4" fill="#eef2ff" stroke="#4f46e5"/><text x="132" y="28" text-anchor="middle">People: Styled without WCAG check</text>
+  <line x1="340" y1="30" x2="400" y2="100" stroke="#475569" stroke-width="1.5"/>
+  <rect x="255" y="12" width="215" height="24" rx="4" fill="#eef2ff" stroke="#4f46e5"/><text x="362" y="28" text-anchor="middle">Components: Hardcoded h3 in BookCard</text>
+  <line x1="140" y1="170" x2="200" y2="100" stroke="#475569" stroke-width="1.5"/>
+  <rect x="25" y="162" width="215" height="24" rx="4" fill="#eef2ff" stroke="#4f46e5"/><text x="132" y="178" text-anchor="middle">Tooling: No axe/Lighthouse in CI</text>
+  <line x1="340" y1="170" x2="400" y2="100" stroke="#475569" stroke-width="1.5"/>
+  <rect x="260" y="162" width="215" height="24" rx="4" fill="#eef2ff" stroke="#4f46e5"/><text x="367" y="178" text-anchor="middle">Guidelines: No shared contrast token</text>
+</svg>
+</div>
+<hr />
+<h2>11.3 Weekly Progress Report, Control Actions &amp; GQM Metrics</h2>
+<h3>Weekly Progress Against Plan</h3>
+<table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Planned Milestones</th>
+<th>Actual Progress</th>
+<th>Variance &amp; Control Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Week 1</strong></td>
+<td>Baseline &amp; Scope, SonarQube &amp; CFG, White-box Unit + MCC/MC-DC</td>
+<td><strong>100% Complete</strong>. Cloned <code>ed5a427</code>, stood up Postgres 16 + SonarQube 9.9.8, achieved 100% stmt/branch coverage (<code>loan_service.py</code>, <code>fine_service.py</code>, <code>reservation_service.py</code>).</td>
+<td><strong>Control Action</strong>: Fixed <code>coverage.xml</code> container path mapping (<code>/usr/src</code>) so SonarQube accurately imported 100% <code>LoanService</code> branch coverage.</td>
+</tr>
+<tr>
+<td><strong>Week 2</strong></td>
+<td>OpenAPI Datagen, API/E2E/Usability/A11y, Mutation &amp; CI PRs, Security/Perf/Recovery, Completion Report</td>
+<td><strong>100% Complete</strong>. Strengthened unit assertions (<code>51.91% -&gt; 97.45%</code> mutmut), ran ZAP, <code>pip-audit</code>/<code>npm audit</code>, 4×65s k6 runs, recovery test, and both CI PRs.</td>
+<td><strong>Control Action</strong>: Installed local Node 22 LTS for Vite 8/Lighthouse 13 compatibility (<code>PJ-01</code>) and precomputed Argon2 password hash in test fixtures (<code>conftest.py</code>) to cut API suite runtime.</td>
+</tr>
+</tbody>
+</table>
+<h3>GQM (Goal–Question–Metric) Summary</h3>
+<ul>
+<li><strong>Goal</strong>: Assess release readiness of the Library Manager Circulation module across correctness, robustness, security, accessibility, and performance.</li>
+<li><strong>Defect Density</strong>: <code>7 defects / 3.418 KLOC</code> = <strong><code>2.05 defects/KLOC</code></strong> (within Circulation <code>LoanService</code> + <code>loans.py</code> + UI components: <code>4</code> functional/API/smell defects + <code>3</code> cross-cutting security/a11y defects).</li>
+<li><strong>Requirements Coverage</strong>: <code>10 / 10</code> Functional Requirements (<strong><code>100%</code></strong>) and <code>4 / 4</code> Business Rules (<strong><code>100%</code></strong>).</li>
+<li><strong>Defect Reopen Rate</strong>: <code>0 / 2</code> resolved defects reopened (<strong><code>0.0%</code></strong>; both <code>DEF-01</code> and <code>DEF-04</code> primary screen verified passing after fix).</li>
+</ul>
+<hr />
+<h2>11.4 Effort Comparison (PERT vs. Actual)</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th style="text-align:right">PERT Estimate (hrs)</th>
+<th style="text-align:right">Actual Effort (hrs)</th>
+<th style="text-align:right">Variance (hrs)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope, Setup &amp; Baseline</td>
+<td style="text-align:right">3.17</td>
+<td style="text-align:right">3.50</td>
+<td style="text-align:right">+0.33</td>
+</tr>
+<tr>
+<td>SonarQube &amp; Manual CFG/V(G)</td>
+<td style="text-align:right">4.17</td>
+<td style="text-align:right">4.00</td>
+<td style="text-align:right">-0.17</td>
+</tr>
+<tr>
+<td>White-Box Unit, MCC &amp; MC/DC</td>
+<td style="text-align:right">7.33</td>
+<td style="text-align:right">7.00</td>
+<td style="text-align:right">-0.33</td>
+</tr>
+<tr>
+<td>OpenAPI Spec &amp; Test Data Generator</td>
+<td style="text-align:right">4.67</td>
+<td style="text-align:right">4.25</td>
+<td style="text-align:right">-0.42</td>
+</tr>
+<tr>
+<td>API &amp; Integration Testing</td>
+<td style="text-align:right">6.17</td>
+<td style="text-align:right">6.50</td>
+<td style="text-align:right">+0.33</td>
+</tr>
+<tr>
+<td>Mutation Testing &amp; CI Quality Gate</td>
+<td style="text-align:right">6.67</td>
+<td style="text-align:right">7.50</td>
+<td style="text-align:right">+0.83</td>
+</tr>
+<tr>
+<td>Use Cases, Playwright &amp; Accessibility</td>
+<td style="text-align:right">6.67</td>
+<td style="text-align:right">7.00</td>
+<td style="text-align:right">+0.33</td>
+</tr>
+<tr>
+<td>Security (RBAC, ZAP, Dependency Audit)</td>
+<td style="text-align:right">4.67</td>
+<td style="text-align:right">4.50</td>
+<td style="text-align:right">-0.17</td>
+</tr>
+<tr>
+<td>Performance (k6) &amp; Recovery Testing</td>
+<td style="text-align:right">4.75</td>
+<td style="text-align:right">4.50</td>
+<td style="text-align:right">-0.25</td>
+</tr>
+<tr>
+<td>Test Management, RCA &amp; Final Report</td>
+<td style="text-align:right">5.17</td>
+<td style="text-align:right">5.50</td>
+<td style="text-align:right">+0.33</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align:right"><strong>53.44</strong></td>
+<td style="text-align:right"><strong>54.25</strong></td>
+<td style="text-align:right"><strong>+0.81 (+1.5%)</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>11.5 Test Completion Report &amp; Release Recommendation</h2>
+<h3>Tested vs. Not Tested &amp; Deviations</h3>
+<ul>
+<li><strong>Tested</strong>: Circulation Lending &amp; Return/Renew workflows (<code>LoanService</code>, <code>FineService</code>, <code>ReservationService</code>, <code>/api/v1/loans*</code>, <code>CataloguePage</code>, <code>BookDetailPage</code>, <code>MyLoansPage</code>, <code>StaffLoansPage</code>, <code>LoginPage</code>, <code>RegisterPage</code>) across Unit/MCC/MC-DC, Mutation (<code>mutmut</code> + 6 custom BR operators), OpenAPI EP/3-point BVA, State Transitions, Repeated Requests, Recovery, 4 Playwright Use Cases, Lighthouse + axe-core, OWASP ZAP Passive + <code>pip-audit</code>/<code>npm audit</code>, and Grafana k6 (1 VU &amp; 5 VUs × 2×65s).</li>
+<li><strong>Not Tested</strong>: Non-circulation admin CRUD (<code>authors</code>, <code>publishers</code>, <code>countries</code>, <code>branches</code> CRUD endpoints) — explicitly out of project scope.</li>
+<li><strong>Deviations</strong>: Local FastAPI backend ran on port <code>8001</code> instead of <code>8000</code> due to an existing unrelated service bound on host port <code>8000</code>; <code>BookCard.tsx</code> accessibility fix was applied to 1 screen (<code>CataloguePage</code>) per Section 3 instructions, while remaining screens are tracked in GitHub Issue <code>#4</code>.</li>
+</ul>
+<h3>Residual Risk per Risk Item</h3>
+<table>
+<thead>
+<tr>
+<th>Risk ID</th>
+<th>Initial Level</th>
+<th>Residual Risk</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PR-01</strong></td>
+<td>Critical (20)</td>
+<td><strong>Low (3)</strong></td>
+<td>100% stmt/branch + MCC/MC-DC + 97.45% mutmut + 100% custom BR mutation score.</td>
+</tr>
+<tr>
+<td><strong>PR-02</strong></td>
+<td>Critical (20)</td>
+<td><strong>Low (4)</strong></td>
+<td>All state transitions + DB read-back + rollback recovery verified; <code>DEF-03</code> (<code>returned_by_id</code>) minor audit gap remains open.</td>
+</tr>
+<tr>
+<td><strong>PR-03</strong></td>
+<td>High (16)</td>
+<td><strong>Low (4)</strong></td>
+<td><code>DEF-01</code> fixed in PR #1 (<code>422</code> enforced on <code>&lt;= 0</code> IDs); <code>DEF-02</code> unbounded <code>page</code> tracked in Issue <code>#2</code>.</td>
+</tr>
+<tr>
+<td><strong>PR-04</strong></td>
+<td>High (15)</td>
+<td><strong>Low (3)</strong></td>
+<td>7/7 automated Playwright RBAC checks pass across <code>member</code>, <code>librarian</code>, and <code>public</code>.</td>
+</tr>
+<tr>
+<td><strong>PR-05</strong></td>
+<td>High (16)</td>
+<td><strong>Medium (8)</strong></td>
+<td>0 dependency CVEs (<code>pip-audit</code>/<code>npm audit</code>); <code>DEF-05</code> wildcard CORS &amp; <code>DEF-06</code> missing CSP/X-Frame-Options require production env/proxy hardening before public deployment.</td>
+</tr>
+<tr>
+<td><strong>PR-06</strong></td>
+<td>High (15)</td>
+<td><strong>Low (4)</strong></td>
+<td>Single-copy duplicate loans &amp; duplicate fines prevented; recovery atomic rollback verified; <code>DEF-07</code> multi-copy retry deferred.</td>
+</tr>
+<tr>
+<td><strong>PR-07</strong></td>
+<td>Medium (12)</td>
+<td><strong>Low (3)</strong></td>
+<td><code>p95</code> <code>45.77–86.52 ms</code> (vs <code>&lt;= 500 ms</code> target), <code>0.00%</code> failures across 6,210 requests.</td>
+</tr>
+<tr>
+<td><strong>PR-08</strong></td>
+<td>Medium (12)</td>
+<td><strong>Low-Med (6)</strong></td>
+<td><code>CataloguePage</code> (<code>BookCard.tsx</code>) remediated to Lighthouse 100 / axe 0; 3 secondary screens still carry minor contrast warnings (<code>#4</code>).</td>
+</tr>
+<tr>
+<td><strong>PJ-01 / PJ-02</strong></td>
+<td>Med (12/8)</td>
+<td><strong>Low (2)</strong></td>
+<td>Reproducible setup documented; CI strict quality gate validated via PR #1 (fix) and PR #2 (blocked).</td>
+</tr>
+</tbody>
+</table>
+<h3>Exit Criteria Evaluation (Actual vs. Target)</h3>
+<table>
+<thead>
+<tr>
+<th>Exit Criterion</th>
+<th>Target</th>
+<th>Actual Measured Result</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EC-1 (Functional &amp; Coverage)</strong></td>
+<td>100% stmt/branch on <code>loan_service.py</code>, 100% team test pass, &gt;= 85% mutation score</td>
+<td><code>100%</code> stmt/branch (<code>215</code> stmts, <code>70</code> branches), <code>100%</code> pass (<code>105</code> backend + <code>11</code> E2E), <code>97.45%</code> <code>mutmut</code> + <code>100%</code> custom BR</td>
+<td><strong>MET</strong></td>
+</tr>
+<tr>
+<td><strong>EC-2 (Security)</strong></td>
+<td>100% RBAC checks pass; 0 unmitigated Critical/High CVEs/findings</td>
+<td><code>7/7</code> RBAC pass; <code>0</code> High/Critical ZAP alerts (<code>3</code> Medium config headers logged <code>#5/#6</code>); <code>0</code> dependency CVEs (<code>94</code> Python, <code>57</code> JS)</td>
+<td><strong>MET (Conditional on prod CORS/CSP config)</strong></td>
+</tr>
+<tr>
+<td><strong>EC-3 (Performance &amp; Recovery)</strong></td>
+<td><code>p95 &lt;= 500 ms</code>, <code>&lt; 1.0%</code> unexpected failures, 0 duplicates on recovery</td>
+<td>Max <code>p95 = 86.52 ms</code>, <code>0.00%</code> failures (<code>0/6210</code>), <code>1</code> loan / <code>0</code> duplicates on DB failure retry</td>
+<td><strong>MET</strong></td>
+</tr>
+<tr>
+<td><strong>EC-4 (Usability &amp; A11y)</strong></td>
+<td>0 critical/serious axe violations on remediated screen; improved LH score</td>
+<td><code>CataloguePage</code> axe violations <code>2 -&gt; 0</code>, Lighthouse Accessibility <code>92 -&gt; 100</code></td>
+<td><strong>MET</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Release Decision: <strong>CONDITIONAL RELEASE (GO FOR STAGING / HOLD PUBLIC PROD UNTIL CORS &amp; CSP HEADERS APPLIED)</strong></h3>
+<p>All functional, coverage, mutation, E2E, usability, recovery, and performance targets exceed thresholds (<code>EC-1</code>..<code>EC-4</code>). Functional release of the Circulation module to staging/internal deployment is <strong>APPROVED</strong> following merge of PR #1 (<code>DEF-01</code> fix); before public internet production exposure, operations must restrict <code>CORS_ORIGINS</code> (<code>DEF-05</code>) and configure <code>CSP</code>/<code>X-Frame-Options</code>/<code>nosniff</code> headers (<code>DEF-06</code>) at the reverse proxy.</p>
+<hr />
+<h2>11.6 Generative AI-Use Record (Disclosed per Section 7)</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Output Generated</th>
+<th>What Team Checked, Verified, or Changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Antigravity / Gemini</strong></td>
+<td>Environment troubleshooting &amp; test-plan structuring</td>
+<td>Drafted test plan templates, PERT/risk matrices, and OpenAPI spec skeleton</td>
+<td>Verified every FR/BR against <code>loan_service.py</code>, <code>loans.py</code>, <code>BookDetailPage.tsx</code>, <code>MyLoansPage.tsx</code>; adjusted <code>MAX_RENEWALS=2</code> and <code>MAX_ACTIVE_LOANS=5</code> from <code>config.py</code>/<code>loan_service.py</code>.</td>
+</tr>
+<tr>
+<td><strong>Antigravity / Gemini</strong></td>
+<td>White-box unit, MCC/MC-DC, API, and E2E test authoring</td>
+<td>Generated pytest &amp; Playwright test suites, <code>generate_test_data.py</code>, <code>custom_mutator.py</code>, and CI workflow</td>
+<td>Executed every test against live PostgreSQL 16, Vite/FastAPI, SonarQube 9.9.8, <code>mutmut 3.9.0</code>, OWASP ZAP 2.17.0, Lighthouse 13, and Grafana k6; fixed <code>RegisterPage</code> button selector (<code>Crear cuenta y entrar</code>), fixed <code>coverage.xml</code> <code>/usr/src</code> path mapping, and strengthened assertions to lift <code>mutmut</code> from <code>51.91%</code> to <code>97.45%</code>.</td>
+</tr>
+<tr>
+<td><strong>Antigravity / Gemini</strong></td>
+<td>Report drafting &amp; RCA formatting</td>
+<td>Compiled markdown documentation and final PDF report</td>
+<td>Cross-checked every reported metric, alert count, p95 latency, and GitHub Issue/PR URL directly against tool outputs and JSON artifacts in <code>reports/team/</code>.</td>
+</tr>
+</tbody>
+</table>
+
+</section>
+</body>
+</html>

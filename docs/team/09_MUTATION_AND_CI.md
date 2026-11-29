@@ -61,5 +61,11 @@ Every pull request and push to `master` executes 4 strict jobs with **zero escap
 | **SonarQube Quality Gate** | `status == OK`, `bugs == 0`, `vulnerabilities == 0`, `duplication <= 3%`, `LoanService branch_coverage == 100%` | Matches baseline (`0` bugs, `0` vulns, `0.0%` duplication, `100%` `LoanService` branch coverage). |
 | **Frontend & E2E Gate** | `oxlint` `0` errors, Vite build passes, `11/11` Playwright E2E pass | Prevents broken UI builds or workflow regressions from merging. |
 
-### Pull Request Gate Evidence (Executed on `Adnan3974/SQE-Project`)
-*(Updated automatically upon PR #1 & PR #2 execution — see Section 11: Defect RCA, Progress & Completion Report.)*
+### Pull Request Gate Evidence (`https://github.com/Adnan3974/SQE-Project`)
+1. **Documented Fix PR (`#8`, `fix/def-01-loan-id-validation` — Merged into `master`)**:
+   - **URL**: `https://github.com/Adnan3974/SQE-Project/pull/8` (Resolves Issue `#1` / `DEF-01`).
+   - **Fails Before Fix** (Commit `9f4fadd` by Adnan Ali): Added strict `422` assertions for `book_id <= 0` and `loan_id <= 0`. GitHub Actions run **`46266873856`** (`https://github.com/Adnan3974/SQE-Project/actions/runs/46266873856`) **FAILED** in `Lint, Type-check, Coverage & Mutation Gate` (`Run full team Unit, API & Recovery suite`), blocking SonarQube and merge.
+   - **Passes After Fix** (Commit `1615918` by Emaan Hassan): Added `Field(gt=0)` in `app/schemas/loan.py` and `Path(gt=0)` in `app/api/v1/routers/loans.py`. GitHub Actions run **`46267133803`** (`https://github.com/Adnan3974/SQE-Project/actions/runs/46267133803`) **PASSED** all gates (`Lint/Type/100%-Branch/Mutation`, `Frontend/Playwright E2E`, and `SonarQube Quality Gate`) and PR `#8` was merged (`59b46cb`).
+2. **Blocked PR (`#9`, `feat/grace-period-blocked-pr` — Open & Blocked)**:
+   - **URL**: `https://github.com/Adnan3974/SQE-Project/pull/9` (Commit `2f5dd4f` by Adnan Ali).
+   - **Pipeline Block**: Introduces an unverified 1-day grace period (`late_days > 1`) and an uncovered branch (`late_days > 365`) in `LoanService.return_loan`. GitHub Actions run **`46267497267`** (`https://github.com/Adnan3974/SQE-Project/actions/runs/46267497267`) **FAILED** and blocked merge/deployment at `Enforce 100% statement & branch coverage on circulation business logic`.

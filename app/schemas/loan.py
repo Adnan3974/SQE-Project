@@ -11,9 +11,10 @@ from app.schemas.member import MemberBrief
 
 
 class LoanCreate(ORMBase):
-    book_id: int
+    book_id: int = Field(gt=0)
     member_id: int | None = Field(
         default=None,
+        gt=0,
         description="Only librarians may lend on behalf of another member.",
     )
 

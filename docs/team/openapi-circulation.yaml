@@ -1,0 +1,178 @@
+openapi: 3.1.0
+info:
+  title: Library Manager — Circulation Module API
+  version: 0.1.0
+  description: >
+    OpenAPI specification for the Circulation / Lending workflows of Library Manager
+    (Borrow Book, Return Loan, Renew Loan, List/Get Loans, Overdue Refresh).
+paths:
+  /api/v1/loans:
+    get:
+      operationId: list_loans
+      summary: List loans (scoped by role)
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: member_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+        - name: status_filter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, returned, overdue]
+        - name: overdue
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Paginated list of loans
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+    post:
+      operationId: borrow_book
+      summary: Borrow a book (Workflow 1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanCreate"
+      responses:
+        "201":
+          description: Loan created
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden or inactive member
+        "404":
+          description: Member or book not found
+        "409":
+          description: No copies available or book reserved by another member
+        "422":
+          description: Business rule or schema validation error
+
+  /api/v1/loans/{loan_id}:
+    get:
+      operationId: get_loan
+      summary: Get loan details
+      parameters:
+        - name: loan_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+      responses:
+        "200":
+          description: Loan record
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Loan not found
+        "422":
+          description: Validation error
+
+  /api/v1/loans/{loan_id}/return:
+    post:
+      operationId: return_loan
+      summary: Return a borrowed book (Workflow 2)
+      parameters:
+        - name: loan_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+      responses:
+        "200":
+          description: Loan returned
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Loan not found
+        "422":
+          description: Loan already returned or validation error
+
+  /api/v1/loans/{loan_id}/renew:
+    post:
+      operationId: renew_loan
+      summary: Renew an active loan (Workflow 2)
+      parameters:
+        - name: loan_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+      responses:
+        "200":
+          description: Loan renewed
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Loan not found
+        "409":
+          description: Book reserved by another member
+        "422":
+          description: Renewal limit reached, overdue, or already returned
+
+  /api/v1/loans/overdue/refresh:
+    post:
+      operationId: refresh_overdue
+      summary: Flag active overdue loans (staff only)
+      responses:
+        "200":
+          description: Overdue loans updated
+        "401":
+          description: Unauthorized
+        "403":
+          description: Staff role required
+
+components:
+  schemas:
+    LoanCreate:
+      type: object
+      required: [book_id]
+      properties:
+        book_id:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        member_id:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 1000000

@@ -1,0 +1,701 @@
+{
+  "spec_title": "Library Manager \u2014 Circulation Module API",
+  "spec_version": "0.1.0",
+  "endpoints": [
+    {
+      "operation_id": "list_loans",
+      "method": "GET",
+      "path": "/api/v1/loans",
+      "inputs": [
+        {
+          "field": "page",
+          "type": "integer",
+          "required": false,
+          "nullable": false,
+          "constraints": {
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "equivalence_partitions": [
+            {
+              "partition": "valid_in_range",
+              "valid": true,
+              "sample": 500
+            },
+            {
+              "partition": "invalid_below_min",
+              "valid": false,
+              "sample": 0
+            },
+            {
+              "partition": "invalid_above_max",
+              "valid": false,
+              "sample": 1001
+            },
+            {
+              "partition": "invalid_type_string",
+              "valid": false,
+              "sample": "not_an_int"
+            }
+          ],
+          "bva_3point": [
+            {
+              "label": "below_min",
+              "value": 0,
+              "valid": false,
+              "reason": "< minimum (1)"
+            },
+            {
+              "label": "at_min",
+              "value": 1,
+              "valid": true,
+              "reason": "== minimum (1)"
+            },
+            {
+              "label": "above_min",
+              "value": 2,
+              "valid": true,
+              "reason": "minimum + 1 (2)"
+            },
+            {
+              "label": "below_max",
+              "value": 999,
+              "valid": true,
+              "reason": "maximum - 1 (999)"
+            },
+            {
+              "label": "at_max",
+              "value": 1000,
+              "valid": true,
+              "reason": "== maximum (1000)"
+            },
+            {
+              "label": "above_max",
+              "value": 1001,
+              "valid": false,
+              "reason": "> maximum (1000)"
+            }
+          ],
+          "location": "query"
+        },
+        {
+          "field": "size",
+          "type": "integer",
+          "required": false,
+          "nullable": false,
+          "constraints": {
+            "minimum": 1,
+            "maximum": 100
+          },
+          "equivalence_partitions": [
+            {
+              "partition": "valid_in_range",
+              "valid": true,
+              "sample": 50
+            },
+            {
+              "partition": "invalid_below_min",
+              "valid": false,
+              "sample": 0
+            },
+            {
+              "partition": "invalid_above_max",
+              "valid": false,
+              "sample": 101
+            },
+            {
+              "partition": "invalid_type_string",
+              "valid": false,
+              "sample": "not_an_int"
+            }
+          ],
+          "bva_3point": [
+            {
+              "label": "below_min",
+              "value": 0,
+              "valid": false,
+              "reason": "< minimum (1)"
+            },
+            {
+              "label": "at_min",
+              "value": 1,
+              "valid": true,
+              "reason": "== minimum (1)"
+            },
+            {
+              "label": "above_min",
+              "value": 2,
+              "valid": true,
+              "reason": "minimum + 1 (2)"
+            },
+            {
+              "label": "below_max",
+              "value": 99,
+              "valid": true,
+              "reason": "maximum - 1 (99)"
+            },
+            {
+              "label": "at_max",
+              "value": 100,
+              "valid": true,
+              "reason": "== maximum (100)"
+            },
+            {
+              "label": "above_max",
+              "value": 101,
+              "valid": false,
+              "reason": "> maximum (100)"
+            }
+          ],
+          "location": "query"
+        },
+        {
+          "field": "member_id",
+          "type": "integer",
+          "required": false,
+          "nullable": false,
+          "constraints": {
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "equivalence_partitions": [
+            {
+              "partition": "valid_in_range",
+              "valid": true,
+              "sample": 500000
+            },
+            {
+              "partition": "invalid_below_min",
+              "valid": false,
+              "sample": 0
+            },
+            {
+              "partition": "invalid_above_max",
+              "valid": false,
+              "sample": 1000001
+            },
+            {
+              "partition": "invalid_type_string",
+              "valid": false,
+              "sample": "not_an_int"
+            }
+          ],
+          "bva_3point": [
+            {
+              "label": "below_min",
+              "value": 0,
+              "valid": false,
+              "reason": "< minimum (1)"
+            },
+            {
+              "label": "at_min",
+              "value": 1,
+              "valid": true,
+              "reason": "== minimum (1)"
+            },
+            {
+              "label": "above_min",
+              "value": 2,
+              "valid": true,
+              "reason": "minimum + 1 (2)"
+            },
+            {
+              "label": "below_max",
+              "value": 999999,
+              "valid": true,
+              "reason": "maximum - 1 (999999)"
+            },
+            {
+              "label": "at_max",
+              "value": 1000000,
+              "valid": true,
+              "reason": "== maximum (1000000)"
+            },
+            {
+              "label": "above_max",
+              "value": 1000001,
+              "valid": false,
+              "reason": "> maximum (1000000)"
+            }
+          ],
+          "location": "query"
+        },
+        {
+          "field": "status_filter",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "enum": [
+              "active",
+              "returned",
+              "overdue"
+            ]
+          },
+          "equivalence_partitions": [
+            {
+              "partition": "valid_enum_active",
+              "valid": true,
+              "sample": "active"
+            },
+            {
+              "partition": "valid_enum_returned",
+              "valid": true,
+              "sample": "returned"
+            },
+            {
+              "partition": "valid_enum_overdue",
+              "valid": true,
+              "sample": "overdue"
+            },
+            {
+              "partition": "invalid_enum_unknown",
+              "valid": false,
+              "sample": "invalid_status"
+            }
+          ],
+          "bva_3point": [],
+          "location": "query"
+        },
+        {
+          "field": "overdue",
+          "type": "boolean",
+          "required": false,
+          "constraints": {},
+          "equivalence_partitions": [
+            {
+              "partition": "valid_true",
+              "valid": true,
+              "sample": true
+            },
+            {
+              "partition": "valid_false",
+              "valid": true,
+              "sample": false
+            },
+            {
+              "partition": "invalid_type",
+              "valid": false,
+              "sample": "not_a_bool"
+            }
+          ],
+          "bva_3point": [],
+          "location": "query"
+        }
+      ]
+    },
+    {
+      "operation_id": "borrow_book",
+      "method": "POST",
+      "path": "/api/v1/loans",
+      "inputs": [
+        {
+          "field": "book_id",
+          "type": "integer",
+          "required": true,
+          "nullable": false,
+          "constraints": {
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "equivalence_partitions": [
+            {
+              "partition": "valid_in_range",
+              "valid": true,
+              "sample": 500000
+            },
+            {
+              "partition": "invalid_below_min",
+              "valid": false,
+              "sample": 0
+            },
+            {
+              "partition": "invalid_above_max",
+              "valid": false,
+              "sample": 1000001
+            },
+            {
+              "partition": "invalid_type_string",
+              "valid": false,
+              "sample": "not_an_int"
+            },
+            {
+              "partition": "invalid_null",
+              "valid": false,
+              "sample": null
+            }
+          ],
+          "bva_3point": [
+            {
+              "label": "below_min",
+              "value": 0,
+              "valid": false,
+              "reason": "< minimum (1)"
+            },
+            {
+              "label": "at_min",
+              "value": 1,
+              "valid": true,
+              "reason": "== minimum (1)"
+            },
+            {
+              "label": "above_min",
+              "value": 2,
+              "valid": true,
+              "reason": "minimum + 1 (2)"
+            },
+            {
+              "label": "below_max",
+              "value": 999999,
+              "valid": true,
+              "reason": "maximum - 1 (999999)"
+            },
+            {
+              "label": "at_max",
+              "value": 1000000,
+              "valid": true,
+              "reason": "== maximum (1000000)"
+            },
+            {
+              "label": "above_max",
+              "value": 1000001,
+              "valid": false,
+              "reason": "> maximum (1000000)"
+            }
+          ],
+          "location": "body"
+        },
+        {
+          "field": "member_id",
+          "type": "integer",
+          "required": false,
+          "nullable": true,
+          "constraints": {
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "equivalence_partitions": [
+            {
+              "partition": "valid_in_range",
+              "valid": true,
+              "sample": 500000
+            },
+            {
+              "partition": "invalid_below_min",
+              "valid": false,
+              "sample": 0
+            },
+            {
+              "partition": "invalid_above_max",
+              "valid": false,
+              "sample": 1000001
+            },
+            {
+              "partition": "invalid_type_string",
+              "valid": false,
+              "sample": "not_an_int"
+            },
+            {
+              "partition": "valid_null",
+              "valid": true,
+              "sample": null
+            }
+          ],
+          "bva_3point": [
+            {
+              "label": "below_min",
+              "value": 0,
+              "valid": false,
+              "reason": "< minimum (1)"
+            },
+            {
+              "label": "at_min",
+              "value": 1,
+              "valid": true,
+              "reason": "== minimum (1)"
+            },
+            {
+              "label": "above_min",
+              "value": 2,
+              "valid": true,
+              "reason": "minimum + 1 (2)"
+            },
+            {
+              "label": "below_max",
+              "value": 999999,
+              "valid": true,
+              "reason": "maximum - 1 (999999)"
+            },
+            {
+              "label": "at_max",
+              "value": 1000000,
+              "valid": true,
+              "reason": "== maximum (1000000)"
+            },
+            {
+              "label": "above_max",
+              "value": 1000001,
+              "valid": false,
+              "reason": "> maximum (1000000)"
+            }
+          ],
+          "location": "body"
+        }
+      ]
+    },
+    {
+      "operation_id": "get_loan",
+      "method": "GET",
+      "path": "/api/v1/loans/{loan_id}",
+      "inputs": [
+        {
+          "field": "loan_id",
+          "type": "integer",
+          "required": true,
+          "nullable": false,
+          "constraints": {
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "equivalence_partitions": [
+            {
+              "partition": "valid_in_range",
+              "valid": true,
+              "sample": 500000
+            },
+            {
+              "partition": "invalid_below_min",
+              "valid": false,
+              "sample": 0
+            },
+            {
+              "partition": "invalid_above_max",
+              "valid": false,
+              "sample": 1000001
+            },
+            {
+              "partition": "invalid_type_string",
+              "valid": false,
+              "sample": "not_an_int"
+            },
+            {
+              "partition": "invalid_null",
+              "valid": false,
+              "sample": null
+            }
+          ],
+          "bva_3point": [
+            {
+              "label": "below_min",
+              "value": 0,
+              "valid": false,
+              "reason": "< minimum (1)"
+            },
+            {
+              "label": "at_min",
+              "value": 1,
+              "valid": true,
+              "reason": "== minimum (1)"
+            },
+            {
+              "label": "above_min",
+              "value": 2,
+              "valid": true,
+              "reason": "minimum + 1 (2)"
+            },
+            {
+              "label": "below_max",
+              "value": 999999,
+              "valid": true,
+              "reason": "maximum - 1 (999999)"
+            },
+            {
+              "label": "at_max",
+              "value": 1000000,
+              "valid": true,
+              "reason": "== maximum (1000000)"
+            },
+            {
+              "label": "above_max",
+              "value": 1000001,
+              "valid": false,
+              "reason": "> maximum (1000000)"
+            }
+          ],
+          "location": "path"
+        }
+      ]
+    },
+    {
+      "operation_id": "return_loan",
+      "method": "POST",
+      "path": "/api/v1/loans/{loan_id}/return",
+      "inputs": [
+        {
+          "field": "loan_id",
+          "type": "integer",
+          "required": true,
+          "nullable": false,
+          "constraints": {
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "equivalence_partitions": [
+            {
+              "partition": "valid_in_range",
+              "valid": true,
+              "sample": 500000
+            },
+            {
+              "partition": "invalid_below_min",
+              "valid": false,
+              "sample": 0
+            },
+            {
+              "partition": "invalid_above_max",
+              "valid": false,
+              "sample": 1000001
+            },
+            {
+              "partition": "invalid_type_string",
+              "valid": false,
+              "sample": "not_an_int"
+            },
+            {
+              "partition": "invalid_null",
+              "valid": false,
+              "sample": null
+            }
+          ],
+          "bva_3point": [
+            {
+              "label": "below_min",
+              "value": 0,
+              "valid": false,
+              "reason": "< minimum (1)"
+            },
+            {
+              "label": "at_min",
+              "value": 1,
+              "valid": true,
+              "reason": "== minimum (1)"
+            },
+            {
+              "label": "above_min",
+              "value": 2,
+              "valid": true,
+              "reason": "minimum + 1 (2)"
+            },
+            {
+              "label": "below_max",
+              "value": 999999,
+              "valid": true,
+              "reason": "maximum - 1 (999999)"
+            },
+            {
+              "label": "at_max",
+              "value": 1000000,
+              "valid": true,
+              "reason": "== maximum (1000000)"
+            },
+            {
+              "label": "above_max",
+              "value": 1000001,
+              "valid": false,
+              "reason": "> maximum (1000000)"
+            }
+          ],
+          "location": "path"
+        }
+      ]
+    },
+    {
+      "operation_id": "renew_loan",
+      "method": "POST",
+      "path": "/api/v1/loans/{loan_id}/renew",
+      "inputs": [
+        {
+          "field": "loan_id",
+          "type": "integer",
+          "required": true,
+          "nullable": false,
+          "constraints": {
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "equivalence_partitions": [
+            {
+              "partition": "valid_in_range",
+              "valid": true,
+              "sample": 500000
+            },
+            {
+              "partition": "invalid_below_min",
+              "valid": false,
+              "sample": 0
+            },
+            {
+              "partition": "invalid_above_max",
+              "valid": false,
+              "sample": 1000001
+            },
+            {
+              "partition": "invalid_type_string",
+              "valid": false,
+              "sample": "not_an_int"
+            },
+            {
+              "partition": "invalid_null",
+              "valid": false,
+              "sample": null
+            }
+          ],
+          "bva_3point": [
+            {
+              "label": "below_min",
+              "value": 0,
+              "valid": false,
+              "reason": "< minimum (1)"
+            },
+            {
+              "label": "at_min",
+              "value": 1,
+              "valid": true,
+              "reason": "== minimum (1)"
+            },
+            {
+              "label": "above_min",
+              "value": 2,
+              "valid": true,
+              "reason": "minimum + 1 (2)"
+            },
+            {
+              "label": "below_max",
+              "value": 999999,
+              "valid": true,
+              "reason": "maximum - 1 (999999)"
+            },
+            {
+              "label": "at_max",
+              "value": 1000000,
+              "valid": true,
+              "reason": "== maximum (1000000)"
+            },
+            {
+              "label": "above_max",
+              "value": 1000001,
+              "valid": false,
+              "reason": "> maximum (1000000)"
+            }
+          ],
+          "location": "path"
+        }
+      ]
+    },
+    {
+      "operation_id": "refresh_overdue",
+      "method": "POST",
+      "path": "/api/v1/loans/overdue/refresh",
+      "inputs": []
+    }
+  ]
+}

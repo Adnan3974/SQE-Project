@@ -1,0 +1,135 @@
+openapi: 3.1.0
+info:
+  title: Library Manager — Circulation Module API (Constraint-Modified Variant)
+  version: 0.2.0
+  description: >
+    Variant specification demonstrating automated test data regeneration after
+    modifying two constraints: (1) GET /api/v1/loans query param 'size' narrowed
+    to [5, 50], and (2) LoanCreate.book_id constrained to [1, 500].
+paths:
+  /api/v1/loans:
+    get:
+      operationId: list_loans
+      summary: List loans (scoped by role)
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 5
+            maximum: 50
+            default: 20
+        - name: member_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+        - name: status_filter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, returned, overdue]
+        - name: overdue
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Paginated list of loans
+    post:
+      operationId: borrow_book
+      summary: Borrow a book (Workflow 1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanCreate"
+      responses:
+        "201":
+          description: Loan created
+
+  /api/v1/loans/{loan_id}:
+    get:
+      operationId: get_loan
+      summary: Get loan details
+      parameters:
+        - name: loan_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+      responses:
+        "200":
+          description: Loan record
+
+  /api/v1/loans/{loan_id}/return:
+    post:
+      operationId: return_loan
+      summary: Return a borrowed book (Workflow 2)
+      parameters:
+        - name: loan_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+      responses:
+        "200":
+          description: Loan returned
+
+  /api/v1/loans/{loan_id}/renew:
+    post:
+      operationId: renew_loan
+      summary: Renew an active loan (Workflow 2)
+      parameters:
+        - name: loan_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+      responses:
+        "200":
+          description: Loan renewed
+
+  /api/v1/loans/overdue/refresh:
+    post:
+      operationId: refresh_overdue
+      summary: Flag active overdue loans (staff only)
+      responses:
+        "200":
+          description: Overdue loans updated
+
+components:
+  schemas:
+    LoanCreate:
+      type: object
+      required: [book_id]
+      properties:
+        book_id:
+          type: integer
+          minimum: 1
+          maximum: 500
+        member_id:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 1000000

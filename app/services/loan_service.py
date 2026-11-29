@@ -141,7 +141,9 @@ class LoanService(BaseService):
         loan.status = LoanStatus.RETURNED
         loan.copy.status = CopyStatus.AVAILABLE
 
-        if late_days > 0:
+        if late_days > 1:
+            if late_days > 365:
+                late_days = 365
             await self._register_fine(loan, late_days)
 
         await self._hold_copy_for_next_reservation(loan, today)

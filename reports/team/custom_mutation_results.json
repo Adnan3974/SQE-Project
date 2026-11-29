@@ -1,0 +1,63 @@
+{
+  "target_file": "app/services/loan_service.py",
+  "total_custom_mutants": 6,
+  "killed": 6,
+  "survived": 0,
+  "custom_mutation_score_pct": 100.0,
+  "mutants": [
+    {
+      "operator_id": "OP-BR1-A",
+      "business_rule": "BR-01 (Max Active Loans Boundary)",
+      "description": "Mutate active loan limit comparison from '>=' to '>' (allows 6th loan).",
+      "target": "if active_loans >= settings.max_active_loans:",
+      "replacement": "if active_loans > settings.max_active_loans:",
+      "status": "KILLED",
+      "exit_code": 1
+    },
+    {
+      "operator_id": "OP-BR1-B",
+      "business_rule": "BR-01 (Max Renewals Boundary)",
+      "description": "Mutate renewal limit comparison from '>=' to '>' (allows 3rd renewal).",
+      "target": "if loan.renewals >= MAX_RENEWALS:",
+      "replacement": "if loan.renewals > MAX_RENEWALS:",
+      "status": "KILLED",
+      "exit_code": 1
+    },
+    {
+      "operator_id": "OP-BR2-A",
+      "business_rule": "BR-02 (Membership Expiry Condition)",
+      "description": "Mutate membership expiry check '<' -> '<=' (rejects on exact expiry date).",
+      "target": "if expires_at is not None and expires_at < today:",
+      "replacement": "if expires_at is not None and expires_at <= today:",
+      "status": "KILLED",
+      "exit_code": 1
+    },
+    {
+      "operator_id": "OP-BR3-A",
+      "business_rule": "BR-03 (Terminal Returned State Guard)",
+      "description": "Weaken return guard boolean operator from 'or' to 'and'.",
+      "target": "if loan.status == LoanStatus.RETURNED or loan.returned_at is not None:",
+      "replacement": "if loan.status == LoanStatus.RETURNED and loan.returned_at is not None:",
+      "status": "KILLED",
+      "exit_code": 1
+    },
+    {
+      "operator_id": "OP-BR4-A",
+      "business_rule": "BR-04 (FIFO Reservation Queue Priority)",
+      "description": "Bypass FIFO head-of-queue ownership check by replacing '!=' with '=='.",
+      "target": "if queue and queue[0].member_id != member_id:",
+      "replacement": "if queue and queue[0].member_id == member_id:",
+      "status": "KILLED",
+      "exit_code": 1
+    },
+    {
+      "operator_id": "OP-BR4-B",
+      "business_rule": "BR-04 (Late Return Fine Threshold)",
+      "description": "Introduce 1-day grace period by mutating 'late_days > 0' to 'late_days > 1'.",
+      "target": "if late_days > 0:",
+      "replacement": "if late_days > 1:",
+      "status": "KILLED",
+      "exit_code": 1
+    }
+  ]
+}

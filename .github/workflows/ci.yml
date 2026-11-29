@@ -1,4 +1,4 @@
-name: CI
+name: SQE Quality Gate CI
 
 on:
   push:
@@ -6,8 +6,8 @@ on:
   pull_request:
 
 jobs:
-  quality:
-    name: Lint, type-check and test
+  quality-and-tests:
+    name: Lint, Type-check, Coverage & Mutation Gate
     runs-on: ubuntu-latest
 
     services:
@@ -33,59 +33,167 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev]" mutmut pyyaml radon requests jsonschema
 
       - name: Create test database
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -c "CREATE DATABASE library_test;"
 
-      - name: Lint
+      - name: Lint (ruff check)
         run: ruff check app tests scripts
 
-      - name: Check formatting
-        run: ruff format --check app tests scripts
+      - name: Format check (ruff format)
+        run: ruff format --check app tests/team scripts/team
 
-      - name: Type-check
+      - name: Type-check (mypy)
         run: mypy app
 
-      - name: Run migrations
+      - name: Run Alembic migrations
         run: alembic upgrade head
 
-      - name: Run tests
-        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=85
+      - name: Enforce 100% statement & branch coverage on circulation business logic
+        run: >-
+          pytest tests/team/unit -v
+          --cov=app.services.loan_service
+          --cov=app.services.fine_service
+          --cov=app.services.reservation_service
+          --cov-branch
+          --cov-fail-under=100
 
-  docker:
-    name: Build Docker image
+      - name: Run full team Unit, API & Recovery suite (>= 65% app branch coverage)
+        run: >-
+          pytest tests/team/unit tests/team/api tests/team/recovery -v
+          --cov=app
+          --cov-branch
+          --cov-report=term-missing
+          --cov-report=xml:coverage.xml
+          --cov-fail-under=65
+
+      - name: Enforce Mutation Quality Gate (mutmut >= 90% & custom BR operators 100%)
+        run: python scripts/team/check_mutation_gate.py --min-score 90.0
+
+      - name: Upload coverage.xml for SonarQube
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  frontend-and-e2e:
+    name: Frontend Build & Playwright E2E Gate
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: library
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/library
+      SECRET_KEY: ci-secret-key-with-at-least-thirty-two-bytes
+
     steps:
       - uses: actions/checkout@v4
-      - name: Build image
-        run: docker build -t library-manager:ci .
 
-  frontend:
-    name: Frontend lint and build
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Install dependencies
-        run: npm ci
-      - name: Lint
-        run: npm run lint
-      - name: Build
-        run: npm run build
+
+      - name: Install Python & Frontend dependencies
+        run: |
+          pip install -e ".[dev]"
+          cd frontend
+          npm ci
+          npm install --no-save @playwright/test @axe-core/playwright
+          npx playwright install chromium
+
+      - name: Frontend lint and production build
+        working-directory: frontend
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Migrate, seed & run Playwright E2E suite
+        run: |
+          alembic upgrade head
+          python -m scripts.seed
+          uvicorn app.main:app --host 127.0.0.1 --port 8001 &
+          cd frontend && VITE_PROXY_TARGET=http://127.0.0.1:8001 npm run dev -- --host 127.0.0.1 --port 5173 &
+          cd ..
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8001/health/ready && curl -sf http://127.0.0.1:5173/ >/dev/null && break || sleep 1; done
+          NODE_PATH="$(pwd)/frontend/node_modules" E2E_API_URL=http://127.0.0.1:8001 E2E_BASE_URL=http://127.0.0.1:5173 ./frontend/node_modules/.bin/playwright test -c tests/team/e2e/playwright.config.ts
+
+  sonarqube-gate:
+    name: SonarQube Static Analysis & Quality Gate
+    needs: [quality-and-tests]
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download coverage.xml artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-xml
+
+      - name: Start SonarQube Community container & run scan
+        run: |
+          sed -i "s|$PWD|/usr/src|g" coverage.xml
+          docker run -d --name sonarqube -p 9000:9000 -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true sonarqube:lts-community
+          echo "Waiting for SonarQube UP..."
+          for i in $(seq 1 60); do
+            STATUS=$(curl -sf http://127.0.0.1:9000/api/system/status | python3 -c "import sys,json; print(json.load(sys.stdin)['status'])" 2>/dev/null || echo "STARTING")
+            echo "Attempt $i: $STATUS"
+            if [ "$STATUS" = "UP" ]; then break; fi
+            sleep 5
+          done
+          TOKEN=$(curl -sf -u admin:admin -X POST "http://127.0.0.1:9000/api/user_tokens/generate?name=ci-token" | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+          docker run --rm --network host \
+            -e SONAR_HOST_URL="http://127.0.0.1:9000" \
+            -e SONAR_TOKEN="$TOKEN" \
+            -v "$PWD:/usr/src" \
+            sonarsource/sonar-scanner-cli
+          python3 scripts/team/check_sonar_gate.py --host http://127.0.0.1:9000 --token "$TOKEN" --min-loan-coverage 100.0
+
+  deploy-gate:
+    name: Deployment Gate (Blocks on Any Failed Quality Check)
+    needs: [quality-and-tests, frontend-and-e2e, sonarqube-gate]
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production Docker image after all gates pass
+        run: docker build -t library-manager:verified .

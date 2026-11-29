@@ -110,3 +110,11 @@ exclude_lines = [
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
 ]
+
+# --------------------------------------------------------------------------- #
+# mutmut
+# --------------------------------------------------------------------------- #
+[tool.mutmut]
+source_paths = ["app"]
+only_mutate = ["app/services/loan_service.py"]
+pytest_add_cli_args_test_selection = ["tests/team/unit/test_loan_service_whitebox.py"]

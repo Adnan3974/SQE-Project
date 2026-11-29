@@ -144,8 +144,7 @@ jobs:
           alembic upgrade head
           python -m scripts.seed
           uvicorn app.main:app --host 127.0.0.1 --port 8001 &
-          cd frontend && VITE_PROXY_TARGET=http://127.0.0.1:8001 npm run dev -- --host 127.0.0.1 --port 5173 &
-          cd ..
+          VITE_PROXY_TARGET=http://127.0.0.1:8001 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8001/health/ready && curl -sf http://127.0.0.1:5173/ >/dev/null && break || sleep 1; done
           NODE_PATH="$(pwd)/frontend/node_modules" E2E_API_URL=http://127.0.0.1:8001 E2E_BASE_URL=http://127.0.0.1:5173 ./frontend/node_modules/.bin/playwright test -c tests/team/e2e/playwright.config.ts
 

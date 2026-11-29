@@ -1,0 +1,154 @@
+[
+  {
+    "screen": "catalogue",
+    "url": "http://127.0.0.1:5173/",
+    "axe_violations_count": 2,
+    "axe_violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          "a[href$=\"books/1\"] > .items-start.justify-between.gap-3 > .uppercase.tracking-wide.text-slate-400",
+          "a[href$=\"books/1\"] > .mt-auto.text-slate-400.justify-between > span:nth-child(1)",
+          "a[href$=\"books/1\"] > .mt-auto.text-slate-400.justify-between > span:nth-child(2)",
+          "a[href$=\"books/2\"] > .items-start.justify-between.gap-3 > .uppercase.tracking-wide.text-slate-400",
+          "a[href$=\"books/2\"] > .mt-auto.text-slate-400.justify-between > span:nth-child(1)",
+          "a[href$=\"books/2\"] > .mt-auto.text-slate-400.justify-between > span:nth-child(2)",
+          "a[href$=\"books/4\"] > .items-start.justify-between.gap-3 > .uppercase.tracking-wide.text-slate-400",
+          "a[href$=\"books/4\"] > .mt-auto.text-slate-400.justify-between > span:nth-child(1)",
+          "a[href$=\"books/4\"] > .mt-auto.text-slate-400.justify-between > span:nth-child(2)",
+          "a[href$=\"books/3\"] > .items-start.justify-between.gap-3 > .uppercase.tracking-wide.text-slate-400",
+          "a[href$=\"books/3\"] > .mt-auto.text-slate-400.justify-between > span:nth-child(1)",
+          "a[href$=\"books/3\"] > .mt-auto.text-slate-400.justify-between > span:nth-child(2)"
+        ]
+      },
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "help": "Heading levels should only increase by one",
+        "nodes": [
+          "a[href$=\"books/1\"] > div:nth-child(2) > h3"
+        ]
+      }
+    ],
+    "lighthouse_scores": {
+      "accessibility": 92,
+      "best_practices": 100,
+      "seo": 91
+    },
+    "lighthouse_failing_audits": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "score": 0
+      },
+      {
+        "id": "heading-order",
+        "title": "Heading elements are not in a sequentially-descending order",
+        "score": 0
+      },
+      {
+        "id": "robots-txt",
+        "title": "robots.txt is not valid",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "screen": "book_detail",
+    "url": "http://127.0.0.1:5173/books/1",
+    "axe_violations_count": 1,
+    "axe_violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          ".uppercase"
+        ]
+      }
+    ],
+    "lighthouse_scores": {
+      "accessibility": 93,
+      "best_practices": 100,
+      "seo": 91
+    },
+    "lighthouse_failing_audits": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "score": 0
+      },
+      {
+        "id": "robots-txt",
+        "title": "robots.txt is not valid",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "screen": "my_loans",
+    "url": "http://127.0.0.1:5173/loans",
+    "axe_violations_count": 1,
+    "axe_violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          ".text-slate-400"
+        ]
+      }
+    ],
+    "lighthouse_scores": {
+      "accessibility": 93,
+      "best_practices": 100,
+      "seo": 91
+    },
+    "lighthouse_failing_audits": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "score": 0
+      },
+      {
+        "id": "robots-txt",
+        "title": "robots.txt is not valid",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "screen": "login",
+    "url": "http://127.0.0.1:5173/login",
+    "axe_violations_count": 1,
+    "axe_violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          "code"
+        ]
+      }
+    ],
+    "lighthouse_scores": {
+      "accessibility": 93,
+      "best_practices": 100,
+      "seo": 91
+    },
+    "lighthouse_failing_audits": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "score": 0
+      },
+      {
+        "id": "robots-txt",
+        "title": "robots.txt is not valid",
+        "score": 0
+      }
+    ]
+  }
+]

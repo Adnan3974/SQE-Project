@@ -1,6 +1,8 @@
 """Loan endpoints."""
 
-from fastapi import APIRouter, status
+from typing import Annotated
+
+from fastapi import APIRouter, Path, status
 
 from app.api.deps import CurrentMember, PageDep, SessionDep, StaffMember, is_staff
 from app.core.exceptions import ForbiddenError
@@ -64,8 +66,11 @@ async def refresh_overdue(session: SessionDep, _: StaffMember) -> dict[str, int]
     return {"updated": updated}
 
 
+LoanIdPath = Annotated[int, Path(gt=0)]
+
+
 @router.get("/{loan_id}", response_model=LoanRead, summary="Get a loan")
-async def get_loan(loan_id: int, session: SessionDep, current: CurrentMember) -> LoanRead:
+async def get_loan(loan_id: LoanIdPath, session: SessionDep, current: CurrentMember) -> LoanRead:
     loan = await LoanService(session).get_loan(loan_id)
     if not is_staff(current) and loan.member_id != current.id:
         raise ForbiddenError("You can only read your own loans.")
@@ -73,7 +78,7 @@ async def get_loan(loan_id: int, session: SessionDep, current: CurrentMember) ->
 
 
 @router.post("/{loan_id}/return", response_model=LoanRead, summary="Return a borrowed book")
-async def return_loan(loan_id: int, session: SessionDep, current: CurrentMember) -> LoanRead:
+async def return_loan(loan_id: LoanIdPath, session: SessionDep, current: CurrentMember) -> LoanRead:
     service = LoanService(session)
     loan = await service.get_loan(loan_id)
     if not is_staff(current) and loan.member_id != current.id:
@@ -83,7 +88,7 @@ async def return_loan(loan_id: int, session: SessionDep, current: CurrentMember)
 
 
 @router.post("/{loan_id}/renew", response_model=LoanRead, summary="Renew a loan")
-async def renew_loan(loan_id: int, session: SessionDep, current: CurrentMember) -> LoanRead:
+async def renew_loan(loan_id: LoanIdPath, session: SessionDep, current: CurrentMember) -> LoanRead:
     service = LoanService(session)
     loan = await service.get_loan(loan_id)
     if not is_staff(current) and loan.member_id != current.id:

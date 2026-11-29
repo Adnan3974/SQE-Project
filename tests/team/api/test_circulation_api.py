@@ -126,13 +126,14 @@ class TestGeneratedEPAndBVA:
 
         target = actual_id if loan_id_val == 1 else loan_id_val
         resp = await team_client.get(f"/api/v1/loans/{target}", headers=make_headers(member))
-        if not isinstance(target, int) or target is None:
-            assert resp.status_code == 422
+        if not isinstance(target, int) or target is None or target <= 0:
+            assert resp.status_code == 422, (
+                f"{label}: expected 422 for {target}, got {resp.status_code}"
+            )
         elif target == actual_id:
             assert resp.status_code == 200
         else:
-            # Endpoint weakness: loan_id=0 or -1 hits DB and returns 404 instead of 422
-            assert resp.status_code in (404, 422), f"{label}: unexpected {resp.status_code}"
+            assert resp.status_code == 404, f"{label}: unexpected {resp.status_code}"
 
     @pytest.mark.parametrize(("label", "book_id_val", "is_valid"), _borrow_book_id_ep_bva())
     async def test_borrow_book_id_ep_and_3point_bva(
@@ -153,13 +154,18 @@ class TestGeneratedEPAndBVA:
             headers=make_headers(member),
             json={"book_id": payload_book_id},
         )
-        if not isinstance(payload_book_id, int) or isinstance(payload_book_id, bool):
-            assert resp.status_code == 422
+        if (
+            not isinstance(payload_book_id, int)
+            or isinstance(payload_book_id, bool)
+            or payload_book_id <= 0
+        ):
+            assert resp.status_code == 422, (
+                f"{label}: expected 422 for book_id={payload_book_id}, got {resp.status_code}"
+            )
         elif payload_book_id in valid_book_ids:
             assert resp.status_code == 201
         else:
-            # Endpoint weakness (DEF-01): book_id=0 / -1 accepted by Pydantic and returns 404
-            assert resp.status_code in (404, 422), f"{label}: got {resp.status_code}"
+            assert resp.status_code == 404, f"{label}: got {resp.status_code}"
 
 
 # --------------------------------------------------------------------------- #

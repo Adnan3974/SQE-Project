@@ -1,0 +1,58 @@
+[
+  {
+    "check_id": "SEC-RBAC-01",
+    "role": "member",
+    "action": "Borrow available book for self on /books/1",
+    "expected": "Allowed (201 Created + confirmation)",
+    "observed": "Allowed: Préstamo creado shown",
+    "passed": true
+  },
+  {
+    "check_id": "SEC-RBAC-02",
+    "role": "member",
+    "action": "Navigate to staff route /staff/loans",
+    "expected": "Denied (redirected away from /staff/loans)",
+    "observed": "Redirected to http://127.0.0.1:5173/",
+    "passed": true
+  },
+  {
+    "check_id": "SEC-RBAC-03",
+    "role": "member",
+    "action": "POST /api/v1/loans/51/return (other member's loan)",
+    "expected": "Denied (403 Forbidden)",
+    "observed": "HTTP 403",
+    "passed": true
+  },
+  {
+    "check_id": "SEC-RBAC-04",
+    "role": "member",
+    "action": "POST /api/v1/loans/overdue/refresh",
+    "expected": "Denied (403 Forbidden)",
+    "observed": "HTTP 403",
+    "passed": true
+  },
+  {
+    "check_id": "SEC-RBAC-05",
+    "role": "librarian",
+    "action": "Access /staff/loans and return member loan #51",
+    "expected": "Allowed (200 OK + UI confirmation)",
+    "observed": "Returned loan #51 on /staff/loans",
+    "passed": true
+  },
+  {
+    "check_id": "SEC-RBAC-06",
+    "role": "public/unauthenticated",
+    "action": "POST /api/v1/auth/register with role=\"admin\"",
+    "expected": "Role forced to \"member\"",
+    "observed": "Created role=\"member\"",
+    "passed": true
+  },
+  {
+    "check_id": "SEC-RBAC-07",
+    "role": "librarian",
+    "action": "POST /api/v1/fines/999999/waive (admin-only endpoint)",
+    "expected": "Denied (403 Forbidden)",
+    "observed": "HTTP 403",
+    "passed": true
+  }
+]

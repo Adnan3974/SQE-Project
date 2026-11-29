@@ -1,0 +1,550 @@
+{
+  "config": {
+    "argv": [
+      "/home/adnan/.local/node22/bin/node",
+      "/home/adnan/Downloads/SQE Project/library-manager/frontend/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "tests/team/e2e/playwright.config.ts"
+    ],
+    "configFile": "/home/adnan/Downloads/SQE Project/library-manager/tests/team/e2e/playwright.config.ts",
+    "rootDir": "/home/adnan/Downloads/SQE Project/library-manager/tests/team/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/adnan/Downloads/SQE Project/library-manager/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/adnan/Downloads/SQE Project/library-manager/tests/team/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/adnan/Downloads/SQE Project/library-manager/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/adnan/Downloads/SQE Project/library-manager/tests/team/e2e",
+        "snapshotDir": "/home/adnan/Downloads/SQE Project/library-manager/tests/team/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5173",
+          "headless": true,
+          "ignoreHTTPSErrors": true,
+          "launchOptions": {
+            "executablePath": "/usr/bin/google-chrome",
+            "args": [
+              "--proxy-server=http://127.0.0.1:8090",
+              "--proxy-bypass-list=<-loopback>"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/adnan/Downloads/SQE Project/library-manager/reports/team/playwright-report.json"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/home/adnan/Downloads/SQE Project/library-manager/reports/team/playwright-html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "circulation.spec.ts",
+      "file": "circulation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "UC-1: Borrow Book (Main, Alternative & Exception Flows)",
+          "file": "circulation.spec.ts",
+          "line": 65,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UC-1 Main + Alt-1 (Search Catalogue) + Postcondition Readback",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6382,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:54:59.779Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-8ac9f747b3b10cb28328",
+              "file": "circulation.spec.ts",
+              "line": 66,
+              "column": 3
+            },
+            {
+              "title": "UC-1 Alt-2 (Exhausted copies show Reserve button) & Exception-1 (Unauthenticated redirect)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9268,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:55:06.795Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-3549ee2cbd2b9959a73f",
+              "file": "circulation.spec.ts",
+              "line": 95,
+              "column": 3
+            },
+            {
+              "title": "UC-1 Exception-2: Business rule rejection at MAX_ACTIVE_LOANS=5 preserves copy count",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6073,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:55:16.129Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-f959ed9b6c7a9849c618",
+              "file": "circulation.spec.ts",
+              "line": 131,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC-2: Renew Loan (Main, Alternative & Exception Flows)",
+          "file": "circulation.spec.ts",
+          "line": 169,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UC-2 Main + Alt-1 (2nd renewal) + Exception-1 (3rd renewal limit) + Alt-2 (Staff renewal)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9756,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:55:22.270Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-919ad405c9e548bf936f",
+              "file": "circulation.spec.ts",
+              "line": 170,
+              "column": 3
+            },
+            {
+              "title": "UC-2 Exception-2: Cannot renew when book is reserved by another member",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6703,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:55:32.114Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-5e47aa6d12657ed1c58e",
+              "file": "circulation.spec.ts",
+              "line": 222,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC-3: Return Book (Main, Alternative & Exception Flows)",
+          "file": "circulation.spec.ts",
+          "line": 264,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UC-3 Main (Member return) + Alt-1 (Librarian return) + Exception-1 (Double return rejected)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7462,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:55:38.939Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-945dc932c6433915f9ab",
+              "file": "circulation.spec.ts",
+              "line": 265,
+              "column": 3
+            },
+            {
+              "title": "UC-3 Alt-2 (Staff filters returned loans) & Exception-2 (Member blocked from /staff/loans)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6084,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:55:46.508Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-0e9cd1e4c699bdc403e2",
+              "file": "circulation.spec.ts",
+              "line": 314,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC-4: Auth & Registration Flows",
+          "file": "circulation.spec.ts",
+          "line": 336,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UC-4 Main + Alt-1 (Demo account button) + Alt-2 (UI registration) + Exception-1 (Bad password) + Exception-2 (Unauth /loans)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6214,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:55:52.660Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-d7673c514079cd69b1c0",
+              "file": "circulation.spec.ts",
+              "line": 337,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Section 3: Usability & Keyboard Navigation Task Tests",
+          "file": "circulation.spec.ts",
+          "line": 374,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Task 1 (WF-1 Borrow): Rejects rule violation with actionable error, resolves blocker, confirms borrow",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5940,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:55:58.960Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-f15973d8970be3df926a",
+              "file": "circulation.spec.ts",
+              "line": 375,
+              "column": 3
+            },
+            {
+              "title": "Task 2 (WF-2 Return/Renew + Keyboard Navigation): Tab focus order and keyboard form submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4091,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:56:04.979Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-f67e4800701ca2b02788",
+              "file": "circulation.spec.ts",
+              "line": 407,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Section 4: RBAC Access Matrix Verification",
+          "file": "circulation.spec.ts",
+          "line": 454,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Verify >= 4 allowed & denied access decisions across member and librarian roles",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10377,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T12:56:09.175Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4259597c578125421355-3ba478a611fa9349d63a",
+              "file": "circulation.spec.ts",
+              "line": 455,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-29T12:54:58.606Z",
+    "duration": 81305.558,
+    "expected": 11,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

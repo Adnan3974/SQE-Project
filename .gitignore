@@ -43,3 +43,13 @@ Thumbs.db
 # Local database
 *.db
 *.sqlite3
+
+# SQE team tooling artifacts
+.scannerwork/
+mutants/
+.mutmut-cache
+playwright-report/
+test-results/
+frontend/node_modules/
+frontend/dist/
+*.log
